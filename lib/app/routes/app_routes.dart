@@ -1,231 +1,81 @@
+
 import 'package:get/get.dart';
 
-// AUTH
-import '../../modules/auth/login/login_binding.dart';
-import '../../modules/auth/login/login_view.dart';
-import '../../modules/splash/splash_screen.dart';
+abstract class AppRoutes {
+  AppRoutes._();
 
-// WARGA
-import '../../modules/warga/dashboard/warga_dashboard_binding.dart';
-import '../../modules/warga/dashboard/warga_dashboard_view.dart';
-import '../../modules/warga/calendar/calendar_binding.dart';
-import '../../modules/warga/calendar/calendar_view.dart';
-import '../../modules/warga/finance/warga_finance_binding.dart';
-import '../../modules/warga/finance/warga_finance_view.dart';
-import '../../modules/warga/letter/letter_binding.dart';
-import '../../modules/warga/letter/letter_view.dart';
-import '../../modules/warga/announcement/announcement_binding.dart';
-import '../../modules/warga/announcement/announcement_view.dart';
-import '../../modules/warga/notification/warga_notification_binding.dart';
-import '../../modules/warga/notification/warga_notification_view.dart';
-import '../../modules/warga/profile/warga_profile_binding.dart';
-import '../../modules/warga/profile/warga_profile_view.dart';
-
-// ADMIN
-import '../../modules/admin/dashboard/admin_dashboard_binding.dart';
-import '../../modules/admin/dashboard/admin_dashboard_view.dart';
-import '../../modules/admin/residents/residents_binding.dart';
-import '../../modules/admin/residents/residents_view.dart';
-import '../../modules/admin/letters/admin_letters_binding.dart';
-import '../../modules/admin/letters/admin_letters_view.dart';
-import '../../modules/admin/finance/admin_finance_binding.dart';
-import '../../modules/admin/finance/admin_finance_view.dart';
-import '../../modules/admin/activities/activities_binding.dart';
-import '../../modules/admin/activities/activities_view.dart';
-import '../../modules/admin/profile/admin_profile_binding.dart';
-import '../../modules/admin/profile/admin_profile_view.dart';
-import '../../modules/admin/announcement/admin_announcement_binding.dart';
-import '../../modules/admin/announcement/admin_announcement_view.dart';
-import '../../modules/admin/notification/admin_notification_binding.dart';
-import '../../modules/admin/notification/admin_notification_view.dart';
-
-class AppRoutes {
-  static const String initial = '/';
+  // ────── Root & Auth ──────
   static const splash = '/splash';
-  static const String login = '/login';
+  static const login = '/login';
 
-  // WARGA
-  static const String wargaDashboard = '/warga/dashboard';
-  static const String wargaCalendar = '/warga/calendar';
-  static const String wargaFinance = '/warga/finance';
-  static const String wargaLetter = '/warga/letter';
-  static const String wargaAnnouncement = '/warga/announcement';
-  static const String wargaNotification = '/warga/notification';
-  static const String wargaProfile = '/warga/profile';
+  // ────── Warga ──────
+  static const wargaDashboard = '/warga/dashboard';
+  static const wargaCalendar = '/warga/calendar';
+  static const wargaFinance = '/warga/finance';
+  static const wargaLetter = '/warga/letter';
+  static const wargaAnnouncement = '/warga/announcement';
+  static const wargaNotification = '/warga/notification';
 
-  // ADMIN
-  static const String adminDashboard = '/admin/dashboard';
-  static const String adminResidents = '/admin/residents';
-  static const String adminResidentsForm = '/admin/residents/form';
-  static const String adminResidentsDetail = '/admin/residents/detail';
-  static const String adminLetters = '/admin/letters';
-  static const String adminFinance = '/admin/finance';
-  static const String adminFinanceForm = '/admin/finance/form';
-  static const String adminActivities = '/admin/activities';
-  static const String adminActivitiesDetail = '/admin/activities/detail';
-  static const String adminAnnouncement = '/admin/announcement';
-  static const String adminProfile = '/admin/profile';
-  static const String adminNotification = '/admin/notification';
+  // ────── Admin ──────
+  static const adminDashboard = '/admin/dashboard';
+  static const adminResidents = '/admin/residents';
+  static const adminResidentsForm = '/admin/residents/form';
+  static const adminResidentsDetail = '/admin/residents/detail';
+  static const adminLetters = '/admin/letters';
+  static const adminFinance = '/admin/finance';
+  static const adminFinanceForm = '/admin/finance/form';
+  static const adminActivities = '/admin/activities';
+  static const adminActivitiesDetail = '/admin/activities/detail';
+  static const adminAnnouncement = '/admin/announcement';
+  static const adminNotification = '/admin/notification';
 
-  // =========================
-  // WARGA BOTTOM NAV (FIXED)
-  // =========================
-  static void navigateWargaBottomNav(int index) {
-    final routes = [
-      wargaDashboard, // 0 Home
-      wargaLetter, // 1 Surat
-      wargaFinance, // 2 Keuangan
-      wargaCalendar, // 3 Kalender ✅ FIXED
-      wargaAnnouncement, // 4 Pengumuman
-    ];
+  // ────── Shared Profile (tidak di bottom nav) ──────
+  static const profile = '/profile';
+  static const editProfile = '/profile/edit';
+  static const security = '/profile/security';
+  static const notificationSettings = '/profile/notifications';
 
-    if (index >= 0 && index < routes.length) {
-      Get.offNamed(routes[index]);
-    }
-  }
+  // ────── Alias backward-compat ──────
+  static const wargaProfile = profile;
+  static const adminProfile = profile;
 
-  // =========================
-  // ADMIN BOTTOM NAV
-  // =========================
-  static void navigateAdminBottomNav(int index) {
-    final routes = [
-      adminDashboard,
-      adminResidents,
-      adminLetters,
-      adminFinance,
-      adminActivities,
-      adminAnnouncement,
-    ];
-
-    if (index >= 0 && index < routes.length) {
-      Get.offNamed(routes[index]);
-    }
-  }
-
-  // =========================
-  // GET PAGES
-  // =========================
-  static final List<GetPage> pages = [
-    GetPage(name: '/splash', page: () => const SplashScreen()),
-
-    GetPage(
-      name: login,
-      page: () => const LoginView(),
-      binding: LoginBinding(),
-    ),
-
-    // WARGA
-    GetPage(
-      name: wargaDashboard,
-      page: () => const WargaDashboardView(),
-      binding: WargaDashboardBinding(),
-    ),
-    GetPage(
-      name: wargaCalendar,
-      page: () => const CalendarView(),
-      binding: CalendarBinding(),
-    ),
-    GetPage(
-      name: wargaFinance,
-      page: () => const WargaFinanceView(),
-      binding: WargaFinanceBinding(),
-    ),
-    GetPage(
-      name: wargaLetter,
-      page: () => const LetterView(),
-      binding: LetterBinding(),
-    ),
-    GetPage(
-      name: wargaAnnouncement,
-      page: () => const AnnouncementView(),
-      binding: AnnouncementBinding(),
-    ),
-    GetPage(
-      name: wargaNotification,
-      page: () => const WargaNotificationView(),
-      binding: WargaNotificationBinding(),
-    ),
-    GetPage(
-      name: wargaProfile,
-      page: () => const WargaProfileView(),
-      binding: WargaProfileBinding(),
-    ),
-
-    // ADMIN
-    GetPage(
-      name: adminDashboard,
-      page: () => const AdminDashboardView(),
-      binding: AdminDashboardBinding(),
-    ),
-    GetPage(
-      name: adminResidents,
-      page: () => const ResidentsView(),
-      binding: ResidentsBinding(),
-    ),
-    GetPage(
-      name: adminResidents,
-      page: () => const ResidentsView(),
-      binding: ResidentsBinding(),
-    ),
-    GetPage(
-      name: adminResidentsForm,
-      page: () => const ResidentFormView(),
-      binding: ResidentsBinding(),
-    ),
-    GetPage(
-      name: adminResidentsDetail,
-      page: () => const ResidentDetailView(),
-      binding: ResidentsBinding(),
-    ),
-    GetPage(
-      name: adminLetters,
-      page: () => const AdminLettersView(),
-      binding: AdminLettersBinding(),
-    ),
-    GetPage(
-      name: adminFinance,
-      page: () => const AdminFinanceView(),
-      binding: AdminFinanceBinding(),
-    ),
-    GetPage(
-      name: adminFinance,
-      page: () => const AdminFinanceView(),
-      binding: AdminFinanceBinding(),
-    ),
-    GetPage(
-      name: adminFinanceForm,
-      page: () => const AdminFinanceFormView(),
-      binding: AdminFinanceBinding(),
-    ),
-    GetPage(
-      name: adminActivities,
-      page: () => const ActivitiesView(),
-      binding: ActivitiesBinding(),
-    ),
-    GetPage(
-      name: adminActivities,
-      page: () => const ActivitiesView(),
-      binding: ActivitiesBinding(),
-    ),
-    GetPage(
-      name: adminActivitiesDetail,
-      page: () => const ActivityDetailView(),
-      binding: ActivitiesBinding(),
-    ),
-    GetPage(
-      name: adminAnnouncement,
-      page: () => const AdminAnnouncementView(),
-      binding: AdminAnnouncementBinding(),
-    ),
-    GetPage(
-      name: adminProfile,
-      page: () => const AdminProfileView(),
-      binding: AdminProfileBinding(),
-    ),
-    GetPage(
-      name: adminNotification,
-      page: () => const AdminNotificationView(),
-      binding: AdminNotificationBinding(),
-    ),
+  // ════════════════════════════════════════════════════
+  // BOTTOM NAV TABS — TANPA PROFILE
+  // ════════════════════════════════════════════════════
+  static const List<String> wargaTabs = [
+    wargaDashboard,    // 0 Beranda
+    wargaLetter,       // 1 Surat
+    wargaFinance,      // 2 Keuangan
+    wargaAnnouncement, // 3 Pengumuman
   ];
+
+  static const List<String> adminTabs = [
+    adminDashboard,    // 0 Dashboard
+    adminResidents,    // 1 Penduduk
+    adminLetters,      // 2 Surat
+    adminFinance,      // 3 Keuangan
+  ];
+
+  // ════════════════════════════════════════════════════
+  // BOTTOM NAV HELPERS
+  // ════════════════════════════════════════════════════
+  static void navigateWargaBottomNav(int index) {
+    if (index < 0 || index >= wargaTabs.length) return;
+    final target = wargaTabs[index];
+    if (Get.currentRoute == target) return;
+    Get.offNamed(target);
+  }
+
+  static void navigateAdminBottomNav(int index) {
+    if (index < 0 || index >= adminTabs.length) return;
+    final target = adminTabs[index];
+    if (Get.currentRoute == target) return;
+    Get.offNamed(target);
+  }
+
+  static int currentBottomNavIndex({required bool isAdmin}) {
+    final tabs = isAdmin ? adminTabs : wargaTabs;
+    final idx = tabs.indexOf(Get.currentRoute);
+    return idx < 0 ? 0 : idx;
+  }
 }

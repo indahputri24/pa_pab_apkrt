@@ -36,6 +36,11 @@ dependencies:
   fancy_shimmer_image: ^2.0.3
   flutter_launcher_icons: ^0.14.1
 
+  local_auth: ^2.2.0
+  shared_preferences: ^2.2.2
+  qr_flutter: ^4.1.0
+  flutter_animate: ^4.5.0 
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

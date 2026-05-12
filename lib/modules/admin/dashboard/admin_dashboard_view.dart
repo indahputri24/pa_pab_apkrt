@@ -16,8 +16,6 @@ class AdminDashboardView extends GetView<AdminDashboardController> {
     return Scaffold(
       backgroundColor: AppColors.background,
 
-      drawer: _buildDrawer(),
-
       body: Obx(
         () => controller.isLoading.value
             ? const Center(
@@ -46,59 +44,6 @@ class AdminDashboardView extends GetView<AdminDashboardController> {
     );
   }
 
-  Widget _buildDrawer() => Drawer(
-    child: SafeArea(
-      child: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            color: AppColors.primary,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const CircleAvatar(
-                  radius: 28,
-                  backgroundColor: Colors.white,
-                  child: Icon(Icons.person, size: 30),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Admin',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  'admin@email.com',
-                  style: GoogleFonts.inter(fontSize: 12, color: Colors.white70),
-                ),
-              ],
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.person),
-            title: const Text('Profil'),
-            onTap: () {
-              Get.back();
-              Get.toNamed(AppRoutes.adminProfile);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('Logout'),
-            onTap: () {
-              Get.back(); // tutup drawer dulu
-              _showLogoutConfirmation();
-            },
-          ),
-        ],
-      ),
-    ),
-  );
-
   Widget _buildBody() => CustomScrollView(
     slivers: [
       SliverAppBar(
@@ -108,27 +53,23 @@ class AdminDashboardView extends GetView<AdminDashboardController> {
           alpha: 0.95,
         ),
         automaticallyImplyLeading: false,
-        leading: Builder(
-          builder: (context) => IconButton(
-            icon: const Icon(Icons.menu),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-        ),
         title: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.primaryFixed,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.admin_panel_settings_rounded,
-                color: AppColors.primary,
+            GestureDetector(
+              onTap: () => Get.toNamed(AppRoutes.profile),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryFixed,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.admin_panel_settings_rounded,
+                  color: AppColors.primary,
+                ),
               ),
             ),
-            const SizedBox(width: 12),
           ],
         ),
         actions: [
@@ -138,10 +79,6 @@ class AdminDashboardView extends GetView<AdminDashboardController> {
               color: AppColors.secondary,
             ),
             onPressed: () => Get.toNamed(AppRoutes.adminNotification),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout_rounded, color: AppColors.secondary),
-            onPressed: _showLogoutConfirmation,
           ),
         ],
       ),

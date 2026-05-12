@@ -14,65 +14,6 @@ class WargaDashboardView extends GetView<WargaDashboardController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      drawer: Drawer(
-        child: SafeArea(
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                color: AppColors.primary,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const CircleAvatar(
-                      radius: 28,
-                      backgroundColor: Colors.white,
-                      child: Icon(Icons.person, size: 30),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      controller.namaWarga,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      controller.penduduk?.nik ??
-                          controller.pengguna?.username ??
-                          '',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              ListTile(
-                leading: const Icon(Icons.person),
-                title: const Text('Profil'),
-                onTap: () {
-                  Get.back();
-                  Get.offNamed(AppRoutes.wargaProfile);
-                },
-              ),
-
-              ListTile(
-                leading: const Icon(Icons.logout),
-                title: const Text('Logout'),
-                onTap: () {
-                  Get.back();
-                  _showLogoutConfirmation();
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
       body: Obx(
         () => controller.isLoading.value
             ? const Center(
@@ -96,24 +37,22 @@ class WargaDashboardView extends GetView<WargaDashboardController> {
         backgroundColor: AppColors.surfaceContainerLowest.withOpacity(0.95),
         elevation: 0,
         automaticallyImplyLeading: false,
-        leading: Builder(
-          builder: (context) => IconButton(
-            icon: const Icon(Icons.menu, color: AppColors.secondary),
-            onPressed: () {
-              Scaffold.of(context).openDrawer();
-            },
-          ),
-        ),
         title: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.primaryFixed,
-                borderRadius: BorderRadius.circular(12),
+            GestureDetector(
+              onTap: () => Get.toNamed(AppRoutes.profile),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryFixed,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  color: AppColors.primary,
+                ),
               ),
-              child: const Icon(Icons.person_rounded, color: AppColors.primary),
             ),
           ],
         ),
@@ -123,11 +62,7 @@ class WargaDashboardView extends GetView<WargaDashboardController> {
               Icons.notifications_outlined,
               color: AppColors.secondary,
             ),
-            onPressed: () => Get.offNamed(AppRoutes.wargaNotification),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout_rounded, color: AppColors.secondary),
-            onPressed: _showLogoutConfirmation,
+            onPressed: () => Get.toNamed(AppRoutes.wargaNotification),
           ),
         ],
       ),

@@ -151,8 +151,7 @@ class LoginView extends GetView<LoginController> {
                           ),
                         ),
                         const SizedBox(height: 16),
-
-                        // ===== PASSWORD =====
+                        
                         _label('PASSWORD'),
                         const SizedBox(height: 8),
                         Obx(
@@ -174,24 +173,8 @@ class LoginView extends GetView<LoginController> {
                           ),
                         ),
 
-                        const SizedBox(height: 16),
-
-                        // ===== TERMS =====
-                        Obx(
-                          () => Row(
-                            children: [
-                              Checkbox(
-                                value: controller.agreeTerms.value,
-                                onChanged: (_) => controller.toggleTerms(),
-                              ),
-                              const Text("Setuju syarat & privasi"),
-                            ],
-                          ),
-                        ),
-
                         const SizedBox(height: 20),
 
-                        // ===== BUTTON =====
                         Obx(
                           () => GradientButton(
                             onPressed: controller.login,
@@ -199,6 +182,23 @@ class LoginView extends GetView<LoginController> {
                             isLoading: controller.isLoading.value,
                           ),
                         ),
+
+                        const SizedBox(height: 16),
+
+                        Obx(() {
+                          if (!controller.biometricEnabled.value) {
+                            return const SizedBox();
+                          }
+
+                          return OutlinedButton.icon(
+                            onPressed: controller.loginWithBiometric,
+                            icon: const Icon(Icons.fingerprint),
+                            label: const Text(
+                              'Login dengan Fingerprint / Face ID',
+                            ),
+                          );
+                        }),
+
                       ],
                     ),
                   ),

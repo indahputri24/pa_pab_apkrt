@@ -4,19 +4,33 @@ import '../models/models.dart';
 class AuthRepository {
   final supabase = Supabase.instance.client;
 
+  Future<PendudukModel?> getPendudukByNik(String nik) async {
+    try {
+      final response = await supabase
+          .from('penduduk')
+          .select()
+          .eq('nik', nik)
+          .maybeSingle();
+
+      if (response == null) return null;
+
+      return PendudukModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
   Future<Map<String, dynamic>> login(
     String nik,
     String password,
     DateTime tanggalLahir,
   ) async {
     try {
-      // Format tanggal ke YYYY-MM-DD sesuai tipe 'date' di PostgreSQL
       final tglFormatted =
           '${tanggalLahir.year.toString().padLeft(4, '0')}-'
           '${tanggalLahir.month.toString().padLeft(2, '0')}-'
           '${tanggalLahir.day.toString().padLeft(2, '0')}';
 
-      // Query: match NIK + password + tanggal lahir
       final response = await supabase
           .from('penduduk')
           .select()
@@ -34,11 +48,22 @@ class AuthRepository {
       }
 
       final penduduk = PendudukModel.fromJson(response);
-      final isAdmin = response['role'] == 'admin';
 
-      return {'success': true, 'penduduk': penduduk, 'isAdmin': isAdmin};
+      final role = response['role']?.toString() ?? 'warga';
+
+      final isAdmin = role == 'admin';
+
+      return {
+        'success': true,
+        'penduduk': penduduk,
+        'isAdmin': isAdmin,
+        'role': role,
+      };
     } catch (e) {
-      return {'success': false, 'message': 'Terjadi kesalahan: $e'};
+      return {
+        'success': false,
+        'message': 'Terjadi kesalahan: $e',
+      };
     }
   }
 }

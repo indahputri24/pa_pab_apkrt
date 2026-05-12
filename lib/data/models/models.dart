@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-// ==================== PENGGUNA MODEL ====================
 class PenggunaModel extends Equatable {
   final int? idPengguna;
   final int? idPenduduk;
@@ -39,7 +38,6 @@ class PenggunaModel extends Equatable {
   List<Object?> get props => [idPengguna, username, role];
 }
 
-// ==================== PENDUDUK MODEL ====================
 class PendudukModel extends Equatable {
   final int? idPenduduk;
   final String? nik;
@@ -57,6 +55,11 @@ class PendudukModel extends Equatable {
   final String? disabilitas;
   final String? password;
 
+  // ── FIELD BARU ──
+  final String? alamat;
+  final String? nomorTelepon;
+  final String? fotoUrl;
+
   const PendudukModel({
     this.idPenduduk,
     this.nik,
@@ -73,48 +76,87 @@ class PendudukModel extends Equatable {
     this.namaAyahIbu,
     this.disabilitas,
     this.password,
+    this.alamat,
+    this.nomorTelepon,
+    this.fotoUrl,
   });
+
+  // ── Helpers ──
+  /// Inisial 2 huruf untuk avatar fallback (mis. "AS" untuk "Ahmad Subagja")
+  String get inisialNama {
+    final n = (nama ?? '').trim();
+    if (n.isEmpty) return '?';
+    final parts = n.split(RegExp(r'\s+'));
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts.first[0] + parts.last[0]).toUpperCase();
+  }
+
+  /// Hitung umur otomatis dari tanggalLahir jika `umur` null
+  int? get umurDihitung {
+    if (umur != null) return umur;
+    if (tanggalLahir == null) return null;
+    final now = DateTime.now();
+    var age = now.year - tanggalLahir!.year;
+    if (now.month < tanggalLahir!.month ||
+        (now.month == tanggalLahir!.month && now.day < tanggalLahir!.day)) {
+      age--;
+    }
+    return age;
+  }
 
   factory PendudukModel.fromJson(Map<String, dynamic> json) {
     return PendudukModel(
       idPenduduk: json['id_penduduk'],
-      nik: json['nik'],
-      nama: json['nama'],
-      tempatLahir: json['tempat_lahir'],
+      nik: json['nik']?.toString(),
+      nama: json['nama']?.toString(),
+      tempatLahir: json['tempat_lahir']?.toString(),
       tanggalLahir: json['tanggal_lahir'] != null
-          ? DateTime.tryParse(json['tanggal_lahir'])
+          ? DateTime.tryParse(json['tanggal_lahir'].toString())
           : null,
-      umur: json['umur'],
-      jenisKelamin: json['jenis_kelamin'],
-      statusPerkawinan: json['status_perkawinan'],
-      agama: json['agama'],
-      golonganDarah: json['golongan_darah'],
-      pendidikanTerakhir: json['pendidikan_terakhir'],
-      pekerjaan: json['pekerjaan'],
-      namaAyahIbu: json['nama_ayah_ibu'],
-      disabilitas: json['disabilitas'],
-      password: json['password'],
+      umur: json['umur'] is int
+          ? json['umur']
+          : int.tryParse(json['umur']?.toString() ?? ''),
+      jenisKelamin: json['jenis_kelamin']?.toString(),
+      statusPerkawinan: json['status_perkawinan']?.toString(),
+      agama: json['agama']?.toString(),
+      golonganDarah: json['golongan_darah']?.toString(),
+      pendidikanTerakhir: json['pendidikan_terakhir']?.toString(),
+      pekerjaan: json['pekerjaan']?.toString(),
+      namaAyahIbu: json['nama_ayah_ibu']?.toString(),
+      disabilitas: json['disabilitas']?.toString(),
+      password: json['password']?.toString(),
+
+      // ── Field baru ──
+      alamat: json['alamat']?.toString(),
+      nomorTelepon: json['nomor_telepon']?.toString(),
+      fotoUrl: json['foto_url']?.toString(),
     );
   }
 
   Map<String, dynamic> toJson() => {
-    if (idPenduduk != null) 'id_penduduk': idPenduduk,
-    if (nik != null) 'nik': nik,
-    if (nama != null) 'nama': nama,
-    if (tempatLahir != null) 'tempat_lahir': tempatLahir,
-    if (tanggalLahir != null)
-      'tanggal_lahir': tanggalLahir!.toIso8601String().split('T').first,
-    if (umur != null) 'umur': umur,
-    if (jenisKelamin != null) 'jenis_kelamin': jenisKelamin,
-    if (statusPerkawinan != null) 'status_perkawinan': statusPerkawinan,
-    if (agama != null) 'agama': agama,
-    if (golonganDarah != null) 'golongan_darah': golonganDarah,
-    if (pendidikanTerakhir != null) 'pendidikan_terakhir': pendidikanTerakhir,
-    if (pekerjaan != null) 'pekerjaan': pekerjaan,
-    if (namaAyahIbu != null) 'nama_ayah_ibu': namaAyahIbu,
-    if (disabilitas != null) 'disabilitas': disabilitas,
-    if (password != null) 'password': password,
-  };
+        if (idPenduduk != null) 'id_penduduk': idPenduduk,
+        if (nik != null) 'nik': nik,
+        if (nama != null) 'nama': nama,
+        if (tempatLahir != null) 'tempat_lahir': tempatLahir,
+        if (tanggalLahir != null)
+          'tanggal_lahir': tanggalLahir!.toIso8601String().split('T').first,
+        if (umur != null) 'umur': umur,
+        if (jenisKelamin != null) 'jenis_kelamin': jenisKelamin,
+        if (statusPerkawinan != null) 'status_perkawinan': statusPerkawinan,
+        if (agama != null) 'agama': agama,
+        if (golonganDarah != null) 'golongan_darah': golonganDarah,
+        if (pendidikanTerakhir != null)
+          'pendidikan_terakhir': pendidikanTerakhir,
+        if (pekerjaan != null) 'pekerjaan': pekerjaan,
+        if (namaAyahIbu != null) 'nama_ayah_ibu': namaAyahIbu,
+        if (disabilitas != null) 'disabilitas': disabilitas,
+        if (password != null) 'password': password,
+
+        // ── Field baru ──
+        if (alamat != null) 'alamat': alamat,
+        if (nomorTelepon != null) 'nomor_telepon': nomorTelepon,
+        if (fotoUrl != null) 'foto_url': fotoUrl,
+      };
 
   PendudukModel copyWith({
     int? idPenduduk,
@@ -132,6 +174,9 @@ class PendudukModel extends Equatable {
     String? namaAyahIbu,
     String? disabilitas,
     String? password,
+    String? alamat,
+    String? nomorTelepon,
+    String? fotoUrl,
   }) {
     return PendudukModel(
       idPenduduk: idPenduduk ?? this.idPenduduk,
@@ -149,14 +194,26 @@ class PendudukModel extends Equatable {
       namaAyahIbu: namaAyahIbu ?? this.namaAyahIbu,
       disabilitas: disabilitas ?? this.disabilitas,
       password: password ?? this.password,
+      alamat: alamat ?? this.alamat,
+      nomorTelepon: nomorTelepon ?? this.nomorTelepon,
+      fotoUrl: fotoUrl ?? this.fotoUrl,
     );
   }
 
   @override
-  List<Object?> get props => [idPenduduk, nik, nama];
+  List<Object?> get props => [
+        idPenduduk,
+        nik,
+        nama,
+        alamat,
+        nomorTelepon,
+        fotoUrl,
+      ];
 }
 
-// ==================== KEGIATAN MODEL ====================
+// ╔═══════════════════════════════════════════════════════════════════
+// ║  KEGIATAN MODEL
+// ╚═══════════════════════════════════════════════════════════════════
 class KegiatanModel extends Equatable {
   final int? idKegiatan;
   final String? namaKegiatan;
@@ -194,20 +251,23 @@ class KegiatanModel extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-    if (idKegiatan != null) 'id_kegiatan': idKegiatan,
-    if (namaKegiatan != null) 'nama_kegiatan': namaKegiatan,
-    if (jenisKegiatan != null) 'jenis_kegiatan': jenisKegiatan,
-    if (tanggal != null) 'tanggal': tanggal!.toIso8601String().split('T').first,
-    if (waktu != null) 'waktu': waktu,
-    if (lokasi != null) 'lokasi': lokasi,
-    if (deskripsi != null) 'deskripsi': deskripsi,
-  };
+        if (idKegiatan != null) 'id_kegiatan': idKegiatan,
+        if (namaKegiatan != null) 'nama_kegiatan': namaKegiatan,
+        if (jenisKegiatan != null) 'jenis_kegiatan': jenisKegiatan,
+        if (tanggal != null)
+          'tanggal': tanggal!.toIso8601String().split('T').first,
+        if (waktu != null) 'waktu': waktu,
+        if (lokasi != null) 'lokasi': lokasi,
+        if (deskripsi != null) 'deskripsi': deskripsi,
+      };
 
   @override
   List<Object?> get props => [idKegiatan, namaKegiatan, tanggal];
 }
 
-// ==================== SURAT MODEL ====================
+// ╔═══════════════════════════════════════════════════════════════════
+// ║  SURAT MODEL
+// ╚═══════════════════════════════════════════════════════════════════
 class SuratModel extends Equatable {
   final int? idSurat;
   final int? idPenduduk;
@@ -252,19 +312,21 @@ class SuratModel extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-    if (idSurat != null) 'id_surat': idSurat,
-    if (idPenduduk != null) 'id_penduduk': idPenduduk,
-    if (jenisSurat != null) 'jenis_surat': jenisSurat,
-    if (keperluan != null) 'keperluan': keperluan,
-    if (fileUrl != null) 'file_url': fileUrl,
-    'status': status,
-  };
+        if (idSurat != null) 'id_surat': idSurat,
+        if (idPenduduk != null) 'id_penduduk': idPenduduk,
+        if (jenisSurat != null) 'jenis_surat': jenisSurat,
+        if (keperluan != null) 'keperluan': keperluan,
+        if (fileUrl != null) 'file_url': fileUrl,
+        'status': status,
+      };
 
   @override
   List<Object?> get props => [idSurat, jenisSurat, status, fileUrl];
 }
 
-// ==================== KEUANGAN MODEL ====================
+// ╔═══════════════════════════════════════════════════════════════════
+// ║  KEUANGAN MODEL
+// ╚═══════════════════════════════════════════════════════════════════
 class KeuanganModel extends Equatable {
   final int? idKeuangan;
   final String? jenis; // 'pemasukan' | 'pengeluaran'
@@ -295,17 +357,21 @@ class KeuanganModel extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-    if (idKeuangan != null) 'id_keuangan': idKeuangan,
-    if (jenis != null) 'jenis': jenis,
-    if (nominal != null) 'nominal': nominal,
-    if (keterangan != null) 'keterangan': keterangan,
-    if (tanggal != null) 'tanggal': tanggal!.toIso8601String().split('T').first,
-  };
+        if (idKeuangan != null) 'id_keuangan': idKeuangan,
+        if (jenis != null) 'jenis': jenis,
+        if (nominal != null) 'nominal': nominal,
+        if (keterangan != null) 'keterangan': keterangan,
+        if (tanggal != null)
+          'tanggal': tanggal!.toIso8601String().split('T').first,
+      };
 
   @override
   List<Object?> get props => [idKeuangan, jenis, nominal, tanggal];
 }
 
+// ╔═══════════════════════════════════════════════════════════════════
+// ║  PENGUMUMAN MODEL
+// ╚═══════════════════════════════════════════════════════════════════
 class PengumumanModel extends Equatable {
   final int? idPengumuman;
   final String? judul;
@@ -340,23 +406,22 @@ class PengumumanModel extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-    if (idPengumuman != null) 'id_pengumuman': idPengumuman,
-    if (judul != null) 'judul': judul,
-    if (isi != null) 'isi': isi,
-    if (kategori != null) 'kategori': kategori,
-    if (deskripsi != null) 'deskripsi': deskripsi,
-    if (imageUrl != null) 'image_url': imageUrl,
-
-    // Jangan wajib kirim tanggal, biarkan default database jalan.
-    // Tapi kalau createdAt ada, baru dikirim.
-    if (createdAt != null) 'tanggal': createdAt!.toIso8601String(),
-  };
+        if (idPengumuman != null) 'id_pengumuman': idPengumuman,
+        if (judul != null) 'judul': judul,
+        if (isi != null) 'isi': isi,
+        if (kategori != null) 'kategori': kategori,
+        if (deskripsi != null) 'deskripsi': deskripsi,
+        if (imageUrl != null) 'image_url': imageUrl,
+        if (createdAt != null) 'tanggal': createdAt!.toIso8601String(),
+      };
 
   @override
   List<Object?> get props => [idPengumuman, judul, createdAt];
 }
 
-// ==================== NOTIFIKASI MODEL ====================
+// ╔═══════════════════════════════════════════════════════════════════
+// ║  NOTIFIKASI MODEL
+// ╚═══════════════════════════════════════════════════════════════════
 class NotifikasiModel extends Equatable {
   final int? idNotifikasi;
   final int? idPenduduk;
@@ -391,14 +456,14 @@ class NotifikasiModel extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-    if (idNotifikasi != null) 'id_notifikasi': idNotifikasi,
-    if (idPenduduk != null) 'id_penduduk': idPenduduk,
-    if (judul != null) 'judul': judul,
-    if (isi != null) 'isi': isi,
-    if (tipe != null) 'tipe': tipe,
-    'is_read': isRead,
-    if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
-  };
+        if (idNotifikasi != null) 'id_notifikasi': idNotifikasi,
+        if (idPenduduk != null) 'id_penduduk': idPenduduk,
+        if (judul != null) 'judul': judul,
+        if (isi != null) 'isi': isi,
+        if (tipe != null) 'tipe': tipe,
+        'is_read': isRead,
+        if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
+      };
 
   @override
   List<Object?> get props => [idNotifikasi, idPenduduk, judul, createdAt];

@@ -7,7 +7,6 @@ class AppBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // Gambar Dasar
         Container(
           decoration: const BoxDecoration(
             image: DecorationImage(
