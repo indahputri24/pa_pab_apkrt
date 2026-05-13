@@ -147,8 +147,6 @@ class WargaDashboardView extends GetView<WargaDashboardController> {
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (_, i) {
           final p = controller.pengumuman[i];
-
-          // 🔥 LOGIC WARNA + ICON SESUAI KATEGORI
           final kategori = (p.kategori ?? 'Umum').toLowerCase();
 
           Color badgeColor;
@@ -208,7 +206,6 @@ class WargaDashboardView extends GetView<WargaDashboardController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 🔥 HEADER (ICON + BADGE)
                 Row(
                   children: [
                     Container(
@@ -244,7 +241,6 @@ class WargaDashboardView extends GetView<WargaDashboardController> {
 
                 const SizedBox(height: 10),
 
-                // 📝 JUDUL
                 Text(
                   p.judul ?? 'Tanpa Judul',
                   style: GoogleFonts.plusJakartaSans(
@@ -257,7 +253,6 @@ class WargaDashboardView extends GetView<WargaDashboardController> {
 
                 const SizedBox(height: 6),
 
-                // 📄 ISI
                 Expanded(
                   child: Text(
                     p.isi ?? '',
@@ -271,7 +266,6 @@ class WargaDashboardView extends GetView<WargaDashboardController> {
                   ),
                 ),
 
-                // 📅 TANGGAL
                 Row(
                   children: [
                     const Icon(

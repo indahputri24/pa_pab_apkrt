@@ -36,8 +36,6 @@ class AdminNotificationController extends GetxController {
 
       final data = List<Map<String, dynamic>>.from(response);
 
-      // DEBUG
-
       if (data.isNotEmpty) {
         print('🔥 SAMPLE DATA: ${data.first}');
       }
@@ -52,8 +50,6 @@ class AdminNotificationController extends GetxController {
     }
   }
 
-  // ================= FILTER =================
-
   List<Map<String, dynamic>> get filteredNotifications {
     if (selectedFilter.value == 'semua') return notifications;
 
@@ -66,14 +62,10 @@ class AdminNotificationController extends GetxController {
     selectedFilter.value = value;
   }
 
-  // ================= UNREAD =================
-
   int get unreadCount =>
       notifications.where((n) => n['is_read'] == false).length;
 
   bool get hasUnread => unreadCount > 0;
-
-  // ================= HELPER ID =================
 
   dynamic getNotifId(Map<String, dynamic> notif) {
     return notif['id'] ??
@@ -93,8 +85,6 @@ class AdminNotificationController extends GetxController {
 
     throw Exception('Kolom ID tidak ditemukan');
   }
-
-  // ================= MARK AS READ =================
 
   Future<void> markAsRead(Map<String, dynamic> notif) async {
     if (notif['is_read'] == true) return;
@@ -123,8 +113,6 @@ class AdminNotificationController extends GetxController {
 
     final old = Map<String, dynamic>.from(notifications[index]);
 
-    // ✅ optimistic update
-
     notifications[index]['is_read'] = true;
 
     notifications.refresh();
@@ -144,8 +132,6 @@ class AdminNotificationController extends GetxController {
     } catch (e) {
       print('❌ ERROR UPDATE: $e');
 
-      // rollback
-
       notifications[index] = old;
 
       notifications.refresh();
@@ -154,14 +140,10 @@ class AdminNotificationController extends GetxController {
     }
   }
 
-  // ================= MARK ALL =================
-
   Future<void> markAllAsRead() async {
     if (!hasUnread) return;
 
     final previous = List<Map<String, dynamic>>.from(notifications);
-
-    // optimistic
 
     for (var n in notifications) {
       n['is_read'] = true;
@@ -180,8 +162,6 @@ class AdminNotificationController extends GetxController {
       Get.snackbar('Gagal', 'Tidak bisa update semua notifikasi');
     }
   }
-
-  // ================= CATEGORY =================
 
   String notificationCategory(Map notif) {
     final type = (notif['tipe'] ?? '').toString().toLowerCase();
@@ -205,8 +185,6 @@ class AdminNotificationController extends GetxController {
         return 'Sistem';
     }
   }
-
-  // ================= FORMAT TIME =================
 
   String formatTimestamp(String? date) {
     if (date == null) return '-';

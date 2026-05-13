@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Primary - Pink/Rose
   static const Color primary = Color(0xFFB60059);
   static const Color primaryContainer = Color(0xFFE30071);
   static const Color primaryFixed = Color(0xFFFFD9E1);
@@ -12,7 +11,6 @@ class AppColors {
   static const Color onPrimaryFixedVariant = Color(0xFF8F0044);
   static const Color inversePrimary = Color(0xFFFFB1C4);
 
-  // Secondary - Blue Gray
   static const Color secondary = Color(0xFF515F74);
   static const Color secondaryContainer = Color(0xFFD5E3FD);
   static const Color secondaryFixed = Color(0xFFD5E3FD);
@@ -22,7 +20,6 @@ class AppColors {
   static const Color onSecondaryFixed = Color(0xFF0D1C2F);
   static const Color onSecondaryFixedVariant = Color(0xFF3A485C);
 
-  // Tertiary - Green
   static const Color tertiary = Color(0xFF006B17);
   static const Color tertiaryContainer = Color(0xFF008820);
   static const Color tertiaryFixed = Color(0xFF7FFD7C);
@@ -32,13 +29,11 @@ class AppColors {
   static const Color onTertiaryFixed = Color(0xFF002203);
   static const Color onTertiaryFixedVariant = Color(0xFF00530F);
 
-  // Error
   static const Color error = Color(0xFFBA1A1A);
   static const Color errorContainer = Color(0xFFFFDAD6);
   static const Color onError = Color(0xFFFFFFFF);
   static const Color onErrorContainer = Color(0xFF93000A);
 
-  // Surface
   static const Color surface = Color(0xFFF7F9FB);
   static const Color surfaceBright = Color(0xFFF7F9FB);
   static const Color surfaceDim = Color(0xFFD8DADC);
@@ -52,17 +47,14 @@ class AppColors {
   static const Color inverseSurface = Color(0xFF2D3133);
   static const Color inverseOnSurface = Color(0xFFEFF1F3);
 
-  // Background & On-Surface
   static const Color background = Color(0xFFF7F9FB);
   static const Color onBackground = Color(0xFF191C1E);
   static const Color onSurface = Color(0xFF191C1E);
   static const Color onSurfaceVariant = Color(0xFF5C3F46);
 
-  // Outline
   static const Color outline = Color(0xFF906E76);
   static const Color outlineVariant = Color(0xFFE5BCC5);
 
-  // Gradient
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -76,7 +68,6 @@ class AppStrings {
   static const String rtName = 'RT 052';
   static const String rtAddress = 'Lingkungan Rukun Tetangga';
 
-  // Auth
   static const String login = 'Masuk';
   static const String register = 'Daftar';
   static const String logout = 'Keluar';
@@ -90,7 +81,6 @@ class AppStrings {
   static const String roleWarga = 'Warga';
   static const String rolePakRT = 'Ketua RT';
 
-  // Navigation
   static const String home = 'Home';
   static const String calendar = 'Kalender';
   static const String letters = 'Surat';
@@ -100,13 +90,11 @@ class AppStrings {
   static const String activities = 'Kegiatan';
   static const String announcements = 'Pengumuman';
 
-  // Features
   static const String letterRequest = 'Ajukan Surat';
   static const String activityCalendar = 'Kalender Kegiatan';
   static const String financialTransparency = 'Transparansi Kas';
   static const String residentData = 'Data Kependudukan';
 
-  // Surat Types
   static const List<String> suratTypes = [
     'Kartu Keluarga (KK)',
     'Kartu Tanda Penduduk (KTP)',

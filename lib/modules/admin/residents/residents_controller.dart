@@ -16,21 +16,95 @@ class ResidentsController extends GetxController {
   var searchQuery = ''.obs;
   var selectedResident = Rx<PendudukModel?>(null);
 
-  // Form controllers
+  // ── Form controllers ──
   final nikCtrl = TextEditingController();
   final namaCtrl = TextEditingController();
   final tempatLahirCtrl = TextEditingController();
-  final umurCtrl = TextEditingController();
-  final agamaCtrl = TextEditingController();
-  final golonganDarahCtrl = TextEditingController();
-  final pendidikanCtrl = TextEditingController();
-  final pekerjaanCtrl = TextEditingController();
   final namaAyahIbuCtrl = TextEditingController();
-  final disabilitasCtrl = TextEditingController();
 
+  // ── Reactive dropdowns ──
   var selectedJenisKelamin = Rx<String?>('Laki-laki');
   var selectedStatusPerkawinan = Rx<String?>(null);
+  var selectedAgama = Rx<String?>(null);
+  var selectedGolonganDarah = Rx<String?>(null);
+  var selectedPendidikan = Rx<String?>(null);
+  var selectedPekerjaan = Rx<String?>(null);
+  var selectedDisabilitas = Rx<String?>(null);
   var selectedTanggalLahir = Rx<DateTime?>(null);
+
+  static const jenisKelaminOptions = ['Laki-laki', 'Perempuan'];
+
+  static const agamaOptions = [
+    'Islam', 'Kristen', 'Katolik',
+    'Hindu', 'Buddha', 'Konghucu','Lainnya',
+  ];
+
+  static const statusPerkawinanOptions = [
+    'Belum Kawin', 'Kawin', 'Cerai Hidup', 'Cerai Mati',
+  ];
+
+  static const golonganDarahOptions = ['A', 'B', 'AB', 'O', '-'];
+
+  static const pendidikanOptions = [
+    'Tidak Sekolah',
+    'SD / Sederajat',
+    'SMP / Sederajat',
+    'SMA / Sederajat',
+    'D1 / D2 / D3',
+    'S1 / D4',
+    'S2',
+    'S3',
+  ];
+
+  static const pekerjaanOptions = [
+    'Belum/Tidak Bekerja',
+    'Pelajar/Mahasiswa',
+    'Pegawai Negeri Sipil (PNS)',
+    'TNI/Polri',
+    'Pegawai Swasta',
+    'Wiraswasta',
+    'Petani/Pekebun',
+    'Nelayan',
+    'Buruh',
+    'Guru/Dosen',
+    'Dokter/Tenaga Medis',
+    'Pengacara',
+    'Akuntan',
+    'Arsitek',
+    'Programmer/IT',
+    'Seniman',
+    'Ibu Rumah Tangga',
+    'Pensiunan',
+    'Lainnya',
+  ];
+
+  static const disabilitasOptions = [
+    'Tidak Ada',
+    'Tunanetra',
+    'Tunarungu',
+    'Tunawicara',
+    'Tunadaksa',
+    'Tunagrahita',
+    'Lainnya',
+  ];
+
+  static final _invalidPattern = RegExp(
+    r'['
+    r'\u{1F000}-\u{1FFFF}'
+    r'\u{2600}-\u{27BF}'
+    r'\u{2300}-\u{23FF}'
+    r'\u{2B00}-\u{2BFF}'
+    r'\u{FE00}-\u{FE0F}'
+    r'\u{E0000}-\u{E007F}'
+    r'\u{200B}-\u{200F}'
+    r'\u{FEFF}'
+    r']',
+    unicode: true,
+  );
+
+  static final _nikPattern = RegExp(r'^\d{16}$');
+  static final _namaPattern = RegExp(r"^[a-zA-Z\s'.,-]+$");
+  static final _tempatLahirPattern = RegExp(r'^[a-zA-Z\s,.-]+$');
 
   @override
   void onInit() {
@@ -48,30 +122,21 @@ class ResidentsController extends GetxController {
     nikCtrl.dispose();
     namaCtrl.dispose();
     tempatLahirCtrl.dispose();
-    umurCtrl.dispose();
-    agamaCtrl.dispose();
-    golonganDarahCtrl.dispose();
-    pendidikanCtrl.dispose();
-    pekerjaanCtrl.dispose();
     namaAyahIbuCtrl.dispose();
-    disabilitasCtrl.dispose();
     super.onClose();
   }
 
   Future<void> loadResidents() async {
     isLoading.value = true;
     try {
-      final data = await SupabaseProvider.pendudukTable.select().order('nama');
-      residents.value = (data as List)
-          .map((e) => PendudukModel.fromJson(e))
-          .toList();
+      final data = await SupabaseProvider.pendudukTable
+          .select()
+          .order('nama');
+      residents.value =
+          (data as List).map((e) => PendudukModel.fromJson(e)).toList();
       _applyFilter();
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal memuat data warga: $e',
-        backgroundColor: const Color(0xFFFFEDED),
-      );
+      _snackError('Gagal memuat data warga: $e');
     }
     isLoading.value = false;
   }
@@ -94,7 +159,7 @@ class ResidentsController extends GetxController {
   void openAdd() {
     selectedResident.value = null;
     _clearForm();
-    Get.toNamed(AppRoutes.adminResidentsForm); // ✅
+    Get.toNamed(AppRoutes.adminResidentsForm);
   }
 
   void openEdit(PendudukModel r) {
@@ -102,62 +167,97 @@ class ResidentsController extends GetxController {
     nikCtrl.text = r.nik ?? '';
     namaCtrl.text = r.nama ?? '';
     tempatLahirCtrl.text = r.tempatLahir ?? '';
-    umurCtrl.text = r.umur?.toString() ?? '';
-    agamaCtrl.text = r.agama ?? '';
-    golonganDarahCtrl.text = r.golonganDarah ?? '';
-    pendidikanCtrl.text = r.pendidikanTerakhir ?? '';
-    pekerjaanCtrl.text = r.pekerjaan ?? '';
     namaAyahIbuCtrl.text = r.namaAyahIbu ?? '';
-    disabilitasCtrl.text = r.disabilitas ?? '';
-    selectedJenisKelamin.value = r.jenisKelamin ?? 'Laki-laki';
-    selectedStatusPerkawinan.value = r.statusPerkawinan?.toLowerCase();
     selectedTanggalLahir.value = r.tanggalLahir;
-    Get.toNamed(AppRoutes.adminResidentsForm); // ✅
+    selectedJenisKelamin.value = r.jenisKelamin ?? 'Laki-laki';
+    selectedAgama.value = agamaOptions.contains(r.agama) ? r.agama : null;
+    selectedGolonganDarah.value =
+        golonganDarahOptions.contains(r.golonganDarah) ? r.golonganDarah : null;
+    selectedPendidikan.value =
+        pendidikanOptions.contains(r.pendidikanTerakhir) ? r.pendidikanTerakhir : null;
+    selectedPekerjaan.value =
+        pekerjaanOptions.contains(r.pekerjaan) ? r.pekerjaan : null;
+    selectedDisabilitas.value =
+        disabilitasOptions.contains(r.disabilitas) ? r.disabilitas : 'Tidak Ada';
+    selectedStatusPerkawinan.value =
+        statusPerkawinanOptions.any(
+          (o) => o.toLowerCase() == r.statusPerkawinan?.toLowerCase(),
+        )
+            ? statusPerkawinanOptions.firstWhere(
+                (o) => o.toLowerCase() == r.statusPerkawinan?.toLowerCase(),
+              )
+            : null;
+    Get.toNamed(AppRoutes.adminResidentsForm);
   }
 
   void openDetail(PendudukModel r) {
     selectedResident.value = r;
-    Get.toNamed(AppRoutes.adminResidentsDetail); // ✅
+    Get.toNamed(AppRoutes.adminResidentsDetail);
   }
 
-  int _hitungUmur(DateTime tanggalLahir) {
-    final now = DateTime.now();
-    int umur = now.year - tanggalLahir.year;
+  String? _validateNik(String nik) {
+    if (nik.trim().isEmpty) return 'NIK wajib diisi';
+    if (!_nikPattern.hasMatch(nik.trim())) return 'NIK harus 16 digit angka';
+    return null;
+  }
 
-    if (now.month < tanggalLahir.month ||
-        (now.month == tanggalLahir.month && now.day < tanggalLahir.day)) {
-      umur--;
+  String? _validateNama(String nama) {
+    final t = nama.trim();
+    if (t.isEmpty) return 'Nama wajib diisi';
+    if (t.length < 3) return 'Nama minimal 3 karakter';
+    if (t.length > 100) return 'Nama maksimal 100 karakter';
+    if (_invalidPattern.hasMatch(t)) return 'Nama tidak boleh mengandung emoji';
+    if (!_namaPattern.hasMatch(t)) {
+      return 'Nama hanya boleh huruf, spasi, dan tanda baca umum';
     }
+    return null;
+  }
 
-    return umur;
+  String? _validateTempatLahir(String tempat) {
+    if (tempat.trim().isEmpty) return null;
+    final t = tempat.trim();
+    if (_invalidPattern.hasMatch(t)) {
+      return 'Tempat lahir tidak boleh mengandung emoji';
+    }
+    if (!_tempatLahirPattern.hasMatch(t)) {
+      return 'Tempat lahir hanya boleh huruf dan tanda baca umum';
+    }
+    return null;
+  }
+
+  String? _validateNamaAyahIbu(String nama) {
+    if (nama.trim().isEmpty) return null;
+    final t = nama.trim();
+    if (_invalidPattern.hasMatch(t)) {
+      return 'Nama ayah/ibu tidak boleh mengandung emoji';
+    }
+    if (!_namaPattern.hasMatch(t)) {
+      return 'Nama ayah/ibu hanya boleh huruf dan tanda baca umum';
+    }
+    return null;
   }
 
   Future<void> saveResident() async {
-    if (namaCtrl.text.isEmpty || nikCtrl.text.isEmpty) {
-      Get.snackbar('Perhatian', 'Nama dan NIK wajib diisi');
-      return;
-    }
+    final nikError = _validateNik(nikCtrl.text);
+    if (nikError != null) { _snackWarning(nikError); return; }
 
+    final namaError = _validateNama(namaCtrl.text);
+    if (namaError != null) { _snackWarning(namaError); return; }
+
+    final tempatError = _validateTempatLahir(tempatLahirCtrl.text);
+    if (tempatError != null) { _snackWarning(tempatError); return; }
+
+    final ayahIbuError = _validateNamaAyahIbu(namaAyahIbuCtrl.text);
+    if (ayahIbuError != null) { _snackWarning(ayahIbuError); return; }
+
+    if (selectedJenisKelamin.value == null) {
+      _snackWarning('Jenis kelamin wajib dipilih'); return;
+    }
     if (selectedStatusPerkawinan.value == null) {
-      Get.snackbar('Perhatian', 'Status perkawinan wajib dipilih');
-      return;
+      _snackWarning('Status perkawinan wajib dipilih'); return;
     }
-
-    if (_containsEmoji(namaCtrl.text) ||
-        _containsEmoji(tempatLahirCtrl.text) ||
-        _containsEmoji(agamaCtrl.text) ||
-        _containsEmoji(golonganDarahCtrl.text) ||
-        _containsEmoji(pendidikanCtrl.text) ||
-        _containsEmoji(pekerjaanCtrl.text) ||
-        _containsEmoji(namaAyahIbuCtrl.text) ||
-        _containsEmoji(disabilitasCtrl.text)) {
-      Get.snackbar(
-        'Perhatian',
-        'Input tidak boleh mengandung emoji',
-        backgroundColor: const Color(0xFFFFF3CD),
-        colorText: Colors.black,
-      );
-      return;
+    if (selectedAgama.value == null) {
+      _snackWarning('Agama wajib dipilih'); return;
     }
 
     isSubmitting.value = true;
@@ -165,19 +265,15 @@ class ResidentsController extends GetxController {
     try {
       final nik = nikCtrl.text.trim();
 
-      // 🔥 CEK NIK DUPLIKAT
-      final existing = await SupabaseProvider.pendudukTable.select().eq(
-        'nik',
-        nik,
-      );
+      final existing = await SupabaseProvider.pendudukTable
+          .select()
+          .eq('nik', nik);
 
-      if (existing.isNotEmpty && selectedResident.value == null) {
-        Get.snackbar(
-          'Peringatan',
-          'NIK sudah terdaftar, gunakan NIK lain',
-          backgroundColor: const Color(0xFFFFF3CD), // kuning warning
-          colorText: Colors.black,
-        );
+      final isDuplicate = (existing as List).isNotEmpty &&
+          selectedResident.value == null;
+
+      if (isDuplicate) {
+        _snackWarning('NIK sudah terdaftar, gunakan NIK lain');
         isSubmitting.value = false;
         return;
       }
@@ -185,7 +281,9 @@ class ResidentsController extends GetxController {
       final data = {
         'nik': nik,
         'nama': namaCtrl.text.trim(),
-        'tempat_lahir': tempatLahirCtrl.text.trim(),
+        'tempat_lahir': tempatLahirCtrl.text.trim().isEmpty
+            ? null
+            : tempatLahirCtrl.text.trim(),
         if (selectedTanggalLahir.value != null)
           'tanggal_lahir': selectedTanggalLahir.value!
               .toIso8601String()
@@ -193,50 +291,33 @@ class ResidentsController extends GetxController {
               .first,
         'umur': selectedTanggalLahir.value != null
             ? _hitungUmur(selectedTanggalLahir.value!)
-            : int.tryParse(umurCtrl.text.trim()),
+            : null,
         'jenis_kelamin': selectedJenisKelamin.value,
-        'status_perkawinan': selectedStatusPerkawinan.value
-            ?.toLowerCase(), // 🔥 FIX
-        'agama': agamaCtrl.text.trim(),
-        'golongan_darah': golonganDarahCtrl.text.trim(),
-        'pendidikan_terakhir': pendidikanCtrl.text.trim(),
-        'pekerjaan': pekerjaanCtrl.text.trim(),
-        'nama_ayah_ibu': namaAyahIbuCtrl.text.trim(),
-        'disabilitas': disabilitasCtrl.text.trim(),
+        'status_perkawinan': selectedStatusPerkawinan.value?.toLowerCase(),
+        'agama': selectedAgama.value,
+        'golongan_darah': selectedGolonganDarah.value,
+        'pendidikan_terakhir': selectedPendidikan.value,
+        'pekerjaan': selectedPekerjaan.value,
+        'nama_ayah_ibu': namaAyahIbuCtrl.text.trim().isEmpty
+            ? null
+            : namaAyahIbuCtrl.text.trim(),
+        'disabilitas': selectedDisabilitas.value ?? 'Tidak Ada',
       };
 
       if (selectedResident.value == null) {
         await SupabaseProvider.pendudukTable.insert(data);
-
-        Get.snackbar(
-          'Berhasil',
-          'Data warga berhasil ditambahkan',
-          backgroundColor: const Color(0xFFE8F5E9),
-          colorText: Colors.black,
-        );
+        _snackSuccess('Data warga berhasil ditambahkan');
       } else {
         await SupabaseProvider.pendudukTable
             .update(data)
             .eq('id_penduduk', selectedResident.value!.idPenduduk!);
-
-        Get.snackbar(
-          'Berhasil',
-          'Data warga berhasil diperbarui',
-          backgroundColor: const Color(0xFFE8F5E9),
-          colorText: Colors.black,
-        );
+        _snackSuccess('Data warga berhasil diperbarui');
       }
 
       Get.offAllNamed(AppRoutes.adminResidents);
-
-      await loadResidents();
       await loadResidents();
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal menyimpan data: $e',
-        backgroundColor: const Color(0xFFFFEDED),
-      );
+      _snackError('Gagal menyimpan data: $e');
     }
 
     isSubmitting.value = false;
@@ -262,40 +343,14 @@ class ResidentsController extends GetxController {
     );
     if (confirm != true) return;
     try {
-      await SupabaseProvider.pendudukTable.delete().eq(
-        'id_penduduk',
-        r.idPenduduk!,
-      );
-      Get.snackbar(
-        'Berhasil',
-        'Data warga dihapus',
-        backgroundColor: const Color(0xFFE8F5E9),
-      );
+      await SupabaseProvider.pendudukTable
+          .delete()
+          .eq('id_penduduk', r.idPenduduk!);
+      _snackSuccess('Data warga berhasil dihapus');
       await loadResidents();
     } catch (e) {
-      Get.snackbar(
-        'Error',
-        'Gagal menghapus data: $e',
-        backgroundColor: const Color(0xFFFFEDED),
-      );
+      _snackError('Gagal menghapus data: $e');
     }
-  }
-
-  void _clearForm() {
-    umurCtrl.clear();
-    nikCtrl.clear();
-    namaCtrl.clear();
-    tempatLahirCtrl.clear();
-    umurCtrl.clear();
-    agamaCtrl.clear();
-    golonganDarahCtrl.clear();
-    pendidikanCtrl.clear();
-    pekerjaanCtrl.clear();
-    namaAyahIbuCtrl.clear();
-    disabilitasCtrl.clear();
-    selectedJenisKelamin.value = 'Laki-laki';
-    selectedStatusPerkawinan.value = null;
-    selectedTanggalLahir.value = null;
   }
 
   Future<void> pickTanggalLahir(BuildContext context) async {
@@ -305,29 +360,72 @@ class ResidentsController extends GetxController {
       firstDate: DateTime(1920),
       lastDate: DateTime.now(),
     );
-
     if (picked != null) {
       selectedTanggalLahir.value = picked;
-
-      // 🔥 hitung umur otomatis
-      final now = DateTime.now();
-      int umur = now.year - picked.year;
-
-      if (now.month < picked.month ||
-          (now.month == picked.month && now.day < picked.day)) {
-        umur--;
-      }
-
-      umurCtrl.text = umur.toString(); // ⬅️ ini wajib
     }
   }
 
-  bool _containsEmoji(String text) {
-    final emojiRegex = RegExp(
-      r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]',
-      unicode: true,
-    );
+  int _hitungUmur(DateTime tanggalLahir) {
+    final now = DateTime.now();
+    int umur = now.year - tanggalLahir.year;
+    if (now.month < tanggalLahir.month ||
+        (now.month == tanggalLahir.month && now.day < tanggalLahir.day)) {
+      umur--;
+    }
+    return umur;
+  }
 
-    return emojiRegex.hasMatch(text);
+  void _clearForm() {
+    nikCtrl.clear();
+    namaCtrl.clear();
+    tempatLahirCtrl.clear();
+    namaAyahIbuCtrl.clear();
+    selectedJenisKelamin.value = 'Laki-laki';
+    selectedStatusPerkawinan.value = null;
+    selectedAgama.value = null;
+    selectedGolonganDarah.value = null;
+    selectedPendidikan.value = null;
+    selectedPekerjaan.value = null;
+    selectedDisabilitas.value = 'Tidak Ada';
+    selectedTanggalLahir.value = null;
+  }
+
+  void _snackSuccess(String msg) {
+    Get.snackbar(
+      'Berhasil', msg,
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: const Color(0xFFE8F5E9),
+      colorText: const Color(0xFF1B5E20),
+      icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF1B5E20)),
+      margin: const EdgeInsets.all(16),
+      borderRadius: 12,
+      duration: const Duration(seconds: 2),
+    );
+  }
+
+  void _snackError(String msg) {
+    Get.snackbar(
+      'Gagal', msg,
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: const Color(0xFFFFEDED),
+      colorText: const Color(0xFFB71C1C),
+      icon: const Icon(Icons.error_rounded, color: Color(0xFFB71C1C)),
+      margin: const EdgeInsets.all(16),
+      borderRadius: 12,
+      duration: const Duration(seconds: 3),
+    );
+  }
+
+  void _snackWarning(String msg) {
+    Get.snackbar(
+      'Perhatian', msg,
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: const Color(0xFFFFF3CD),
+      colorText: const Color(0xFF7B5800),
+      icon: const Icon(Icons.warning_rounded, color: Color(0xFF7B5800)),
+      margin: const EdgeInsets.all(16),
+      borderRadius: 12,
+      duration: const Duration(seconds: 3),
+    );
   }
 }

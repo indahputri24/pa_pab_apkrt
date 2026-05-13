@@ -101,12 +101,10 @@ class AdminLettersController extends GetxController {
       final storageFileName =
           'surat_${idSurat}_${DateTime.now().millisecondsSinceEpoch}.pdf';
 
-      // Validasi file PDF
       if (!fileName.toLowerCase().endsWith('.pdf')) {
         throw Exception('File harus berformat PDF');
       }
 
-      // Upload pakai bytes jika tersedia
       if (fileBytes != null && fileBytes.isNotEmpty) {
         await supabase.storage
             .from('surat')
@@ -120,7 +118,6 @@ class AdminLettersController extends GetxController {
             )
             .timeout(const Duration(seconds: 45));
       } else {
-        // Kalau bytes tidak ada, pakai path file
         if (filePath == null || filePath.isEmpty) {
           throw Exception('File PDF tidak tersedia. Coba pilih ulang file.');
         }

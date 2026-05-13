@@ -96,7 +96,6 @@ class WargaNotificationView extends GetView<WargaNotificationController> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
             children: [
-              // 🔥 FIX: hero reactive
               _buildHeroCard(),
 
               const SizedBox(height: 16),

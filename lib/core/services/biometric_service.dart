@@ -1,28 +1,23 @@
-
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth/error_codes.dart' as auth_error;
 
-enum BiometricType { fingerprint, face, iris, none }
+enum AppBiometricType { fingerprint, face, iris, none }
 
 class BiometricResult {
   final bool success;
   final String? errorMessage;
   final String? errorCode;
+
   const BiometricResult({
     required this.success,
     this.errorMessage,
     this.errorCode,
   });
 
-  factory BiometricResult.success() =>
-      const BiometricResult(success: true);
+  factory BiometricResult.success() => const BiometricResult(success: true);
   factory BiometricResult.failed(String message, {String? code}) =>
-      BiometricResult(
-        success: false,
-        errorMessage: message,
-        errorCode: code,
-      );
+      BiometricResult(success: false, errorMessage: message, errorCode: code);
 }
 
 class BiometricService {
@@ -42,31 +37,60 @@ class BiometricService {
     }
   }
 
-  Future<BiometricType> getPrimaryType() async {
+  Future<List<AppBiometricType>> getAvailableTypes() async {
     try {
       final available = await _auth.getAvailableBiometrics();
-      if (available.isEmpty) return BiometricType.none;
-      if (available.contains(BiometricsType.face)) return BiometricType.face;
-      if (available.contains(BiometricsType.fingerprint)) {
-        return BiometricType.fingerprint;
+      final result = <AppBiometricType>[];
+
+      if (available.contains(BiometricType.face)) {
+        result.add(AppBiometricType.face);
       }
-      if (available.contains(BiometricsType.iris)) return BiometricType.iris;
-      return BiometricType.fingerprint; // fallback weak/strong
+      if (available.contains(BiometricType.fingerprint) ||
+          available.contains(BiometricType.strong) ||
+          available.contains(BiometricType.weak)) {
+        result.add(AppBiometricType.fingerprint);
+      }
+      if (available.contains(BiometricType.iris)) {
+        result.add(AppBiometricType.iris);
+      }
+
+      return result.isEmpty ? [AppBiometricType.none] : result;
     } catch (_) {
-      return BiometricType.none;
+      return [AppBiometricType.none];
     }
   }
 
-  String getTypeLabel(BiometricType type) {
+  Future<AppBiometricType> getPrimaryType() async {
+    final types = await getAvailableTypes();
+    if (types.contains(AppBiometricType.face)) return AppBiometricType.face;
+    if (types.contains(AppBiometricType.fingerprint)) return AppBiometricType.fingerprint;
+    if (types.contains(AppBiometricType.iris)) return AppBiometricType.iris;
+    return AppBiometricType.none;
+  }
+
+  String getTypeLabel(AppBiometricType type) {
     switch (type) {
-      case BiometricType.face:
+      case AppBiometricType.face:
         return 'Face ID';
-      case BiometricType.fingerprint:
+      case AppBiometricType.fingerprint:
         return 'Fingerprint';
-      case BiometricType.iris:
+      case AppBiometricType.iris:
         return 'Iris Scan';
-      case BiometricType.none:
+      case AppBiometricType.none:
         return 'Biometrik';
+    }
+  }
+
+  String getTypeIcon(AppBiometricType type) {
+    switch (type) {
+      case AppBiometricType.face:
+        return '🪪';
+      case AppBiometricType.fingerprint:
+        return '👆';
+      case AppBiometricType.iris:
+        return '👁️';
+      case AppBiometricType.none:
+        return '🔒';
     }
   }
 
@@ -92,15 +116,15 @@ class BiometricService {
           msg = 'Biometrik tidak tersedia di perangkat ini';
           break;
         case auth_error.notEnrolled:
-          msg = 'Belum ada biometrik terdaftar. '
-              'Silakan daftar fingerprint/Face ID di pengaturan perangkat.';
+          msg = 'Belum ada biometrik terdaftar.\n'
+              'Daftar fingerprint atau wajah di Pengaturan perangkat.';
           break;
         case auth_error.lockedOut:
         case auth_error.permanentlyLockedOut:
           msg = 'Terlalu banyak percobaan gagal. Coba lagi nanti.';
           break;
         case auth_error.passcodeNotSet:
-          msg = 'Passcode perangkat belum diatur';
+          msg = 'Kunci layar perangkat belum diatur';
           break;
         default:
           msg = 'Verifikasi gagal: ${e.message ?? e.code}';
@@ -111,10 +135,3 @@ class BiometricService {
     }
   }
 }
-
-// Helper enum dari local_auth (alias agar tidak konflik nama)
-typedef BiometricsType = BiometricType_;
-enum BiometricType_ { face, fingerprint, iris, weak, strong }
-// NOTE: Kalau kompiler protes, ganti import jadi:
-//   import 'package:local_auth/local_auth.dart' as la;
-// Dan pakai la.BiometricType di getAvailableBiometrics().

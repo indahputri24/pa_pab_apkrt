@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -25,11 +24,9 @@ class SecurityView extends GetView<SecurityController> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          // ── Hero Banner Keamanan ──
           _buildHeroCard(context),
           const SizedBox(height: 24),
 
-          // ── AKUN ──
           SettingsSection(
             title: 'Akun',
             children: [
@@ -43,59 +40,126 @@ class SecurityView extends GetView<SecurityController> {
           ),
           const SizedBox(height: 20),
 
-          // ── AUTENTIKASI BIOMETRIK ──
-          Obx(() => SettingsSection(
+          Obx(() {
+            if (!controller.isBiometricAvailable.value) {
+              return SettingsSection(
                 title: 'Autentikasi',
                 children: [
                   SettingsTile(
-                    icon: _biometricIcon(),
-                    title: controller.biometricLabel.value,
-                    subtitle: controller.biometricSubtitle.value,
-                    iconColor: const Color(0xFF00BFA5),
-                    trailing: Switch.adaptive(
-                      value: controller.isBiometricEnabled.value,
-                      activeColor: AppColors.primary,
-                      onChanged: controller.isBiometricAvailable.value
-                          ? controller.toggleBiometric
-                          : null,
-                    ),
+                    icon: Icons.fingerprint_rounded,
+                    title: 'Fingerprint',
+                    subtitle: 'Tidak didukung perangkat ini',
+                    iconColor: AppColors.outline,
+                  ),
+                  const Divider(
+                    height: 1,
+                    indent: 56,
+                    color: AppColors.outlineVariant,
                   ),
                   SettingsTile(
-                    icon: Icons.history_rounded,
-                    title: 'Tetap Masuk',
-                    subtitle: 'Ingat sesi login saya',
-                    iconColor: const Color(0xFFFF9800),
-                    trailing: Switch.adaptive(
-                      value: controller.rememberLogin.value,
-                      activeColor: AppColors.primary,
-                      onChanged: controller.toggleRememberLogin,
-                    ),
+                    icon: Icons.face_rounded,
+                    title: 'Face ID',
+                    subtitle: 'Tidak didukung perangkat ini',
+                    iconColor: AppColors.outline,
                   ),
                 ],
-              )),
-          const SizedBox(height: 20),
+              );
+            }
 
-          // ── INFORMASI PERANGKAT ──
-          SettingsSection(
-            title: 'Sesi & Perangkat',
-            children: [
-              SettingsTile(
-                icon: Icons.devices_rounded,
-                title: 'Informasi Perangkat',
-                subtitle: 'Lihat perangkat aktif',
-                iconColor: const Color(0xFF7B61FF),
-                onTap: () => Get.snackbar('Info', 'Akan tersedia segera'),
-              ),
-            ],
-          ),
+            return SettingsSection(
+              title: 'Autentikasi',
+              children: [
+                SettingsTile(
+                  icon: Icons.fingerprint_rounded,
+                  title: 'Fingerprint',
+                  subtitle: !controller.hasFingerprint.value
+                      ? 'Tidak didukung perangkat ini'
+                      : controller.isFingerprintEnabled.value
+                          ? 'Aktif — login dengan sidik jari'
+                          : 'Login dengan sidik jari',
+                  iconColor: controller.hasFingerprint.value
+                      ? const Color(0xFF00BFA5)
+                      : AppColors.outline,
+                  trailing: controller.hasFingerprint.value
+                      ? Switch.adaptive(
+                          value: controller.isFingerprintEnabled.value,
+                          activeColor: AppColors.primary,
+                          onChanged: controller.toggleFingerprint,
+                        )
+                      : Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            'Tidak tersedia',
+                            style: GoogleFonts.inter(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.outline,
+                            ),
+                          ),
+                        ),
+                ),
+
+                const Divider(
+                  height: 1,
+                  indent: 56,
+                  color: AppColors.outlineVariant,
+                ),
+
+                SettingsTile(
+                  icon: Icons.face_rounded,
+                  title: 'Face ID',
+                  subtitle: !controller.hasFace.value
+                      ? 'Tidak didukung perangkat ini'
+                      : controller.isFaceEnabled.value
+                          ? 'Aktif — login dengan wajah'
+                          : 'Login dengan wajah',
+                  iconColor: controller.hasFace.value
+                      ? const Color(0xFF5C6BC0)
+                      : AppColors.outline,
+                  trailing: controller.hasFace.value
+                      ? Switch.adaptive(
+                          value: controller.isFaceEnabled.value,
+                          activeColor: AppColors.primary,
+                          onChanged: controller.toggleFace,
+                        )
+                      : Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            'Tidak tersedia',
+                            style: GoogleFonts.inter(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.outline,
+                            ),
+                          ),
+                        ),
+                ),
+              ],
+            );
+          }),
         ],
       ),
     );
   }
 
   IconData _biometricIcon() {
-    final label = controller.biometricLabel.value.toLowerCase();
-    if (label.contains('face')) return Icons.face_rounded;
+    final label = controller.biometricLabel.value;
+    if (label == 'Face ID') return Icons.face_rounded;
+    if (label == 'Iris Scan') return Icons.remove_red_eye_rounded;
     return Icons.fingerprint_rounded;
   }
 

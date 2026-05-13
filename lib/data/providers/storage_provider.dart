@@ -10,7 +10,6 @@ class StorageProvider {
   final _secure = const FlutterSecureStorage();
   SharedPreferences? _prefs;
 
-  // ── Init dipanggil sekali di main.dart ──
   Future<void> init() async {
     _prefs ??= await SharedPreferences.getInstance();
   }
@@ -20,9 +19,6 @@ class StorageProvider {
     return _prefs!;
   }
 
-  // ════════════════════════════════════════════════════
-  // SECURE — token & role (hanya untuk credential)
-  // ════════════════════════════════════════════════════
   Future<void> saveToken(String token) =>
       _secure.write(key: 'auth_token', value: token);
 
@@ -33,10 +29,6 @@ class StorageProvider {
 
   Future<String?> getRole() => _secure.read(key: 'user_role');
 
-  // ════════════════════════════════════════════════════
-  // GENERIC READ/WRITE — untuk session, preferensi, dll
-  // ════════════════════════════════════════════════════
-  /// Tulis nilai ke SharedPreferences. Auto serialize Map/List ke JSON.
   Future<bool> write(String key, dynamic value) async {
     final p = await prefs;
     if (value == null) return p.remove(key);
@@ -45,11 +37,9 @@ class StorageProvider {
     if (value is double) return p.setDouble(key, value);
     if (value is String) return p.setString(key, value);
     if (value is List<String>) return p.setStringList(key, value);
-    // Map / List<dynamic> → JSON string
     return p.setString(key, jsonEncode(value));
   }
 
-  /// Baca nilai dari SharedPreferences. Auto-decode JSON kalau Map.
   T? read<T>(String key) {
     if (_prefs == null) return null;
     final value = _prefs!.get(key);
@@ -73,14 +63,9 @@ class StorageProvider {
     return p.remove(key);
   }
 
-  // ════════════════════════════════════════════════════
-  // LOGOUT
-  // ════════════════════════════════════════════════════
   Future<void> clearAll() async {
     await _secure.deleteAll();
     final p = await prefs;
-    // Pertahankan preferensi user (theme, biometric_enabled) saat logout?
-    // Kalau ingin hapus total, pakai p.clear()
     final keysToKeep = {'app_theme_mode', 'biometric_enabled'};
     final allKeys = p.getKeys().toList();
     for (final k in allKeys) {

@@ -68,7 +68,6 @@ class ProfileAvatarButton extends StatelessWidget {
   ImageProvider? _resolveImage(PendudukModel? p) {
     if (p == null) return null;
 
-    // 1. Cached local file (mobile only)
     if (!kIsWeb && p.idPenduduk != null) {
       final path = StorageProvider().read<String>('profile_photo_${p.idPenduduk}');
       if (path != null) {
@@ -79,7 +78,6 @@ class ProfileAvatarButton extends StatelessWidget {
       }
     }
 
-    // 2. Network
     if (p.fotoUrl != null && p.fotoUrl!.isNotEmpty) {
       return NetworkImage(p.fotoUrl!);
     }

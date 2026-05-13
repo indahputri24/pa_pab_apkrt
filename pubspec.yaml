@@ -41,6 +41,14 @@ dependencies:
   qr_flutter: ^4.1.0
   flutter_animate: ^4.5.0 
 
+  google_maps_flutter: ^2.6.0
+
+  geolocator: ^10.1.0
+  geocoding: ^2.1.1
+  
+  firebase_core: ^4.8.0
+  firebase_messaging: ^16.2.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,4 +1,3 @@
-
 import '../../data/providers/storage_provider.dart';
 
 class SessionService {
@@ -10,6 +9,8 @@ class SessionService {
 
   static const _kLoggedUser = 'logged_user';
   static const _kBiometricEnabled = 'biometric_enabled';
+  static const _kFaceEnabled = 'face_enabled';
+  static const _kFingerprintEnabled = 'fingerprint_enabled';
   static const _kRememberLogin = 'remember_login';
 
   Future<void> saveLoggedUser({
@@ -40,7 +41,20 @@ class SessionService {
   Future<void> setBiometricEnabled(bool value) =>
       _storage.write(_kBiometricEnabled, value);
 
-  bool get rememberLogin => _storage.read<bool>(_kRememberLogin) ?? true;
+  bool get faceEnabled =>
+      _storage.read<bool>(_kFaceEnabled) ?? false;
+
+  Future<void> setFaceEnabled(bool value) =>
+      _storage.write(_kFaceEnabled, value);
+
+  bool get fingerprintEnabled =>
+      _storage.read<bool>(_kFingerprintEnabled) ?? false;
+
+  Future<void> setFingerprintEnabled(bool value) =>
+      _storage.write(_kFingerprintEnabled, value);
+
+  bool get rememberLogin =>
+      _storage.read<bool>(_kRememberLogin) ?? true;
 
   Future<void> setRememberLogin(bool value) =>
       _storage.write(_kRememberLogin, value);

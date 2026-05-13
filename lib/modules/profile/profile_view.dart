@@ -61,6 +61,7 @@ class ProfileView extends GetView<ProfileController> {
               isAdmin: controller.isAdmin,
               photoFile: controller.photoFileRx.value,
               photoUrl: p?.fotoUrl,
+              isUploading: controller.isUploadingPhoto.value, // ← tambah ini
               onPickFromCamera: controller.pickFromCamera,
               onPickFromGallery: controller.pickFromGallery,
             );
@@ -92,7 +93,9 @@ class ProfileView extends GetView<ProfileController> {
       final p = controller.pendudukRx.value ?? controller.penduduk;
       final tgl = p?.tanggalLahir;
       final tglStr = tgl != null
-          ? '${tgl.day.toString().padLeft(2, '0')}/${tgl.month.toString().padLeft(2, '0')}/${tgl.year}'
+          ? '${tgl.day.toString().padLeft(2, '0')}/'
+            '${tgl.month.toString().padLeft(2, '0')}/'
+            '${tgl.year}'
           : '-';
 
       return Container(
@@ -118,7 +121,6 @@ class ProfileView extends GetView<ProfileController> {
                     ),
                   ),
                 ),
-
                 GestureDetector(
                   onTap: controller.goToEditProfile,
                   child: Container(
@@ -136,10 +138,7 @@ class ProfileView extends GetView<ProfileController> {
                 ),
               ],
             ),
-
             const SizedBox(height: 18),
-
-            // ─── DATA ───
             Column(
               children: [
                 InfoTile(
@@ -147,55 +146,66 @@ class ProfileView extends GetView<ProfileController> {
                   label: 'NIK',
                   value: p?.nik ?? '-',
                 ),
-
                 InfoTile(
                   icon: Icons.location_on_rounded,
                   label: 'Tempat Lahir',
                   value: p?.tempatLahir ?? '-',
                 ),
-
                 InfoTile(
                   icon: Icons.cake_rounded,
                   label: 'Tanggal Lahir',
                   value: tglStr,
                 ),
-
+                InfoTile(
+                  icon: Icons.timelapse_rounded,
+                  label: 'Umur',
+                  value: p?.umur != null ? '${p!.umur} tahun' : '-',
+                ),
                 InfoTile(
                   icon: Icons.wc_rounded,
                   label: 'Jenis Kelamin',
                   value: p?.jenisKelamin ?? '-',
                 ),
-
                 InfoTile(
                   icon: Icons.favorite_rounded,
                   label: 'Status Perkawinan',
                   value: p?.statusPerkawinan ?? '-',
                 ),
-
                 InfoTile(
                   icon: Icons.mosque_rounded,
                   label: 'Agama',
                   value: p?.agama ?? '-',
                 ),
-
                 InfoTile(
                   icon: Icons.bloodtype_rounded,
                   label: 'Golongan Darah',
                   value: p?.golonganDarah ?? '-',
                 ),
-
+                InfoTile(
+                  icon: Icons.school_rounded,
+                  label: 'Pendidikan Terakhir',
+                  value: p?.pendidikanTerakhir ?? '-',
+                ),
                 InfoTile(
                   icon: Icons.work_rounded,
                   label: 'Pekerjaan',
                   value: p?.pekerjaan ?? '-',
                 ),
-
+                InfoTile(
+                  icon: Icons.family_restroom_rounded,
+                  label: 'Nama Ayah/Ibu',
+                  value: p?.namaAyahIbu ?? '-',
+                ),
+                InfoTile(
+                  icon: Icons.accessible_rounded,
+                  label: 'Disabilitas',
+                  value: p?.disabilitas ?? '-',
+                ),
                 InfoTile(
                   icon: Icons.phone_rounded,
                   label: 'No. Telepon',
                   value: p?.nomorTelepon ?? '-',
                 ),
-
                 InfoTile(
                   icon: Icons.home_rounded,
                   label: 'Alamat',
@@ -234,7 +244,7 @@ class ProfileView extends GetView<ProfileController> {
               context: context,
               applicationName: 'RT Digital',
               applicationVersion: '1.0.0',
-              applicationLegalese: '© 2025 RT Digital',
+              applicationLegalese: 'No. Telp/WhatsApp Admin: 08xxxxxxxxxx',
             ),
           ),
         ],
@@ -280,7 +290,6 @@ class ProfileView extends GetView<ProfileController> {
   }
 }
 
-// ─── Reusable widgets ───
 class _SectionTitle extends StatelessWidget {
   final String title;
   final Widget? trailing;

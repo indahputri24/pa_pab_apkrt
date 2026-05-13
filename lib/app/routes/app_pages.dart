@@ -3,12 +3,10 @@ import 'package:get/get.dart';
 
 import 'app_routes.dart';
 
-// ── Auth ──
 import '../../modules/auth/login/login_binding.dart';
 import '../../modules/auth/login/login_view.dart';
 import '../../modules/splash/splash_screen.dart';
 
-// ── Warga ──
 import '../../modules/warga/dashboard/warga_dashboard_binding.dart';
 import '../../modules/warga/dashboard/warga_dashboard_view.dart';
 import '../../modules/warga/calendar/calendar_binding.dart';
@@ -22,7 +20,6 @@ import '../../modules/warga/announcement/announcement_view.dart';
 import '../../modules/warga/notification/warga_notification_binding.dart';
 import '../../modules/warga/notification/warga_notification_view.dart';
 
-// ── Admin ──
 import '../../modules/admin/dashboard/admin_dashboard_binding.dart';
 import '../../modules/admin/dashboard/admin_dashboard_view.dart';
 import '../../modules/admin/residents/residents_binding.dart';
@@ -38,7 +35,6 @@ import '../../modules/admin/announcement/admin_announcement_view.dart';
 import '../../modules/admin/notification/admin_notification_binding.dart';
 import '../../modules/admin/notification/admin_notification_view.dart';
 
-// ── Shared profile pages ──
 import '../../modules/profile/profile_binding.dart';
 import '../../modules/profile/profile_view.dart';
 import '../../modules/profile/edit_profile/edit_profile_binding.dart';
@@ -51,14 +47,12 @@ abstract class AppPages {
 
   static const initial = AppRoutes.splash;
 
-  // ── Default transitions ──
   static const _defaultTransition = Transition.fadeIn;
   static const _detailTransition = Transition.rightToLeftWithFade;
   static const _modalTransition = Transition.downToUp;
   static const _duration = Duration(milliseconds: 280);
 
   static final List<GetPage> pages = [
-    // ════════════ ROOT / AUTH ════════════
     GetPage(
       name: AppRoutes.splash,
       page: () => const SplashScreen(),
@@ -73,7 +67,6 @@ abstract class AppPages {
       transitionDuration: _duration,
     ),
 
-    // ════════════ WARGA ════════════
     GetPage(
       name: AppRoutes.wargaDashboard,
       page: () => const WargaDashboardView(),
@@ -117,7 +110,6 @@ abstract class AppPages {
       transitionDuration: _duration,
     ),
 
-    // ════════════ ADMIN ════════════
     GetPage(
       name: AppRoutes.adminDashboard,
       page: () => const AdminDashboardView(),
@@ -196,7 +188,6 @@ abstract class AppPages {
       transitionDuration: _duration,
     ),
 
-    // ════════════ SHARED PROFILE PAGES ════════════
     GetPage(
       name: AppRoutes.profile,
       page: () => const ProfileView(),

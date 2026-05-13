@@ -1,4 +1,3 @@
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,6 +9,7 @@ class ProfileHeader extends StatelessWidget {
   final bool isAdmin;
   final File? photoFile;
   final String? photoUrl;
+  final bool isUploading;
   final VoidCallback onPickFromCamera;
   final VoidCallback onPickFromGallery;
 
@@ -20,6 +20,7 @@ class ProfileHeader extends StatelessWidget {
     required this.isAdmin,
     this.photoFile,
     this.photoUrl,
+    this.isUploading = false,
     required this.onPickFromCamera,
     required this.onPickFromGallery,
   });
@@ -62,32 +63,60 @@ class ProfileHeader extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Colors.white,
-                    backgroundImage: _buildImageProvider(),
-                    child: _buildImageProvider() == null
-                        ? Icon(
-                            isAdmin
-                                ? Icons.manage_accounts_rounded
-                                : Icons.person_rounded,
-                            size: 50,
-                            color: AppColors.primary,
-                          )
-                        : null,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CircleAvatar(
+                        radius: 50,
+                        backgroundColor: Colors.white,
+                        backgroundImage: isUploading
+                            ? null
+                            : _buildImageProvider(),
+                        child: _buildImageProvider() == null || isUploading
+                            ? Icon(
+                                isAdmin
+                                    ? Icons.manage_accounts_rounded
+                                    : Icons.person_rounded,
+                                size: 50,
+                                color: AppColors.primary.withOpacity(
+                                  isUploading ? 0.3 : 1,
+                                ),
+                              )
+                            : null,
+                      ),
+                      if (isUploading)
+                        Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.45),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 3,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
-              // Tombol edit foto kecil
+
               Positioned(
                 right: 0,
                 bottom: 0,
                 child: GestureDetector(
-                  onTap: () => _showPhotoPickerSheet(context),
+                  onTap: isUploading
+                      ? null
+                      : () => _showPhotoPickerSheet(context),
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: isUploading
+                          ? Colors.grey.shade300
+                          : Colors.white,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
@@ -98,9 +127,13 @@ class ProfileHeader extends StatelessWidget {
                       ],
                     ),
                     child: Icon(
-                      Icons.camera_alt_rounded,
+                      isUploading
+                          ? Icons.hourglass_top_rounded
+                          : Icons.camera_alt_rounded,
                       size: 18,
-                      color: AppColors.primary,
+                      color: isUploading
+                          ? Colors.grey.shade500
+                          : AppColors.primary,
                     ),
                   ),
                 ),
@@ -108,8 +141,6 @@ class ProfileHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-
-          // ── Nama ──
           Text(
             nama,
             style: GoogleFonts.plusJakartaSans(
@@ -120,8 +151,6 @@ class ProfileHeader extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
-
-          // ── NIK ──
           Text(
             'NIK: $nik',
             style: GoogleFonts.inter(
@@ -131,8 +160,6 @@ class ProfileHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-
-          // ── Badge Role ──
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(

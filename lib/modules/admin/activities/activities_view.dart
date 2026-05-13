@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import '../../../app/routes/app_routes.dart';
 
 import '../../../data/models/models.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class ActivitiesView extends GetView<ActivitiesController> {
   const ActivitiesView({super.key});
@@ -177,9 +178,6 @@ class ActivitiesView extends GetView<ActivitiesController> {
 
           const SizedBox(height: 10),
 
-          // BAGIAN KONTEN TEKS (Menggunakan Expanded jika di dalam Row/Flexible)
-          // Jika Column ini adalah anak dari Card dengan tinggi tetap,
-          // gunakan Expanded pada kolom teks ini.
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,12 +384,86 @@ class ActivityDetailView extends GetView<ActivitiesController> {
                     accent,
                   ),
                   const Divider(height: 20, color: AppColors.outlineVariant),
-                  _infoRow(
-                    Icons.place_rounded,
-                    'Lokasi',
-                    k.lokasi ?? '-',
-                    accent,
-                  ),
+
+                  _infoRow(Icons.place_rounded, 'Lokasi', k.lokasi ?? '-', accent),
+                  if (k.latitude != null && k.longitude != null) ...[
+                    const Divider(height: 20, color: AppColors.outlineVariant),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: accent.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.gps_fixed_rounded, color: accent, size: 18),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Koordinat GPS',
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  color: AppColors.secondary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${k.latitude!.toStringAsFixed(6)}, ${k.longitude!.toStringAsFixed(6)}',
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (k.latitude != null && k.longitude != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      'LOKASI DI PETA',
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.secondary,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusXL),
+                      child: SizedBox(
+                        height: 220,
+                        child: GoogleMap(
+                          initialCameraPosition: CameraPosition(
+                            target: LatLng(k.latitude!, k.longitude!),
+                            zoom: 16,
+                          ),
+                          markers: {
+                            Marker(
+                              markerId: const MarkerId('lokasi_kegiatan'),
+                              position: LatLng(k.latitude!, k.longitude!),
+                              infoWindow: InfoWindow(
+                                title: k.namaKegiatan ?? 'Lokasi Kegiatan',
+                                snippet: k.lokasi,
+                              ),
+                            ),
+                          },
+                          zoomControlsEnabled: true,
+                          myLocationButtonEnabled: false,
+                          mapToolbarEnabled: false,
+                        ),
+                      ),
+                    ),
+                  ],
                   if (k.deskripsi != null && k.deskripsi!.isNotEmpty) ...[
                     const Divider(height: 20, color: AppColors.outlineVariant),
                     _infoRow(
@@ -621,22 +693,158 @@ class ActivityFormView extends GetView<ActivitiesController> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                _field(
-                  'LOKASI',
-                  controller.lokasiCtrl,
-                  'e.g. Balai RT 52',
-                  Icons.place_rounded,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Lokasi wajib diisi';
-                    }
-                    if (value.trim().length < 3) {
-                      return 'Lokasi minimal 3 karakter';
-                    }
-                    return null;
-                  },
-                ),
+
+                // WIDGET LOKASI GPS
+                _label('LOKASI'),
+                const SizedBox(height: 8),
+                Obx(() {
+                  final hasLokasi = controller.latitudeSelected.value != null;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (hasLokasi)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.07),
+                            borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+                            border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.location_on_rounded,
+                                  color: AppColors.primary, size: 18),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      controller.alamatSelected.value,
+                                      style: GoogleFonts.inter(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.onSurface),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      '${controller.latitudeSelected.value!.toStringAsFixed(5)}, '
+                                      '${controller.longitudeSelected.value!.toStringAsFixed(5)}',
+                                      style: GoogleFonts.inter(
+                                          fontSize: 10, color: AppColors.secondary),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.close_rounded,
+                                    size: 18, color: Colors.red),
+                                tooltip: 'Hapus lokasi GPS',
+                                onPressed: controller.hapusLokasi,
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: controller.isLoadingLokasi.value
+                                  ? null
+                                  : controller.ambilLokasiOtomatis,
+                              icon: controller.isLoadingLokasi.value
+                                  ? const SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    )
+                                  : Icon(
+                                      hasLokasi ? Icons.refresh_rounded : Icons.my_location_rounded,
+                                      size: 16,
+                                    ),
+                              label: Text(
+                                controller.isLoadingLokasi.value
+                                    ? 'Mendapatkan lokasi...'
+                                    : hasLokasi
+                                        ? 'Perbarui Lokasi GPS'
+                                        : 'Gunakan Lokasi Saat Ini',
+                                style: GoogleFonts.inter(fontSize: 13),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Obx(() {
+                        final lat = controller.latitudeSelected.value;
+                        final lng = controller.longitudeSelected.value;
+
+                        if (lat == null || lng == null) return const SizedBox.shrink();
+
+                        final position = LatLng(lat, lng);
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 14),
+                            _label('PRATINJAU LOKASI DI PETA'),
+                            const SizedBox(height: 8),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+                              child: SizedBox(
+                                height: 200,
+                                child: GoogleMap(
+                                  initialCameraPosition: CameraPosition(
+                                    target: position,
+                                    zoom: 16,
+                                  ),
+                                  markers: {
+                                    Marker(
+                                      markerId: const MarkerId('lokasi_kegiatan'),
+                                      position: position,
+                                      infoWindow: InfoWindow(
+                                        title: controller.namaCtrl.text.isNotEmpty
+                                            ? controller.namaCtrl.text
+                                            : 'Lokasi Kegiatan',
+                                        snippet: controller.alamatSelected.value,
+                                      ),
+                                    ),
+                                  },
+                                  zoomControlsEnabled: false,
+                                  myLocationButtonEnabled: false,
+                                  liteModeEnabled: true,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
+                      const SizedBox(height: 10),
+                      
+                      TextFormField(
+                        controller: controller.lokasiCtrl,
+                        textInputAction: TextInputAction.next,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Lokasi wajib diisi';
+                          }
+                          if (value.trim().length < 3) {
+                            return 'Lokasi minimal 3 karakter';
+                          }
+                          return null;
+                        },
+                        decoration: const InputDecoration(
+                          hintText: 'e.g. Balai RT 52 atau isi otomatis via GPS',
+                          prefixIcon: Icon(Icons.place_rounded, color: AppColors.outline),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
                 const SizedBox(height: 14),
+                
                 _label('Foto (OPSIONAL)'),
                 const SizedBox(height: 8),
 

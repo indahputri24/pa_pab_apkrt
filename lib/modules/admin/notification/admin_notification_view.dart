@@ -138,7 +138,6 @@ class AdminNotificationView extends GetView<AdminNotificationController> {
     );
   }
 
-  // ================= HERO =================
   Widget _buildHeroCard() {
     return Obx(() {
       return Container(
@@ -198,7 +197,6 @@ class AdminNotificationView extends GetView<AdminNotificationController> {
     });
   }
 
-  // ================= FILTER =================
   Widget _filterChip(String value) {
     return Obx(() {
       final isActive = controller.selectedFilter.value == value;
@@ -234,10 +232,9 @@ class AdminNotificationView extends GetView<AdminNotificationController> {
     });
   }
 
-  // ================= CARD =================
   Widget _notificationCard(Map<String, dynamic> notif) {
     final isRead = notif['is_read'] == true;
-    final type = notif['tipe'] ?? ''; // biar aman null
+    final type = notif['tipe'] ?? '';
     final accent = _accentColor(type);
 
     return GestureDetector(
@@ -327,7 +324,6 @@ class AdminNotificationView extends GetView<AdminNotificationController> {
     );
   }
 
-  // ================= STYLE =================
   Color _accentColor(String? type) {
     final t = type?.toLowerCase() ?? '';
     if (t.contains('pengumuman')) return AppColors.primary;

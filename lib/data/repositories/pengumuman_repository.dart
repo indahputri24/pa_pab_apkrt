@@ -27,16 +27,13 @@ class PengumumanRepository {
     PengumumanModel pengumuman,
   ) async {
     try {
-      // 1. simpan pengumuman
       await SupabaseProvider.pengumumanTable.insert(pengumuman.toJson());
 
-      // 2. ambil hanya warga (🔥 OPSI 1)
       final users = await SupabaseProvider.client
           .from('penduduk')
           .select('id_penduduk')
           .eq('role', 'warga');
 
-      // 3. kirim notifikasi ke semua warga
       for (final user in users) {
         await SupabaseProvider.client.from('notifikasi').insert({
           'id_penduduk': user['id_penduduk'],

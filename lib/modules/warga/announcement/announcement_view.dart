@@ -10,7 +10,6 @@ import 'announcement_controller.dart';
 class AnnouncementView extends GetView<AnnouncementController> {
   const AnnouncementView({super.key});
 
-  // --- Konfigurasi warna per kategori (FIXED - lengkap semua key) ---
   static const Map<String, Map<String, dynamic>> _categoryConfig = {
     'Semua': {
       'icon': Icons.grid_view_rounded,
@@ -289,7 +288,6 @@ class AnnouncementView extends GetView<AnnouncementController> {
               children: [
                 Row(
                   children: [
-                    // Ikon kategori
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
@@ -303,7 +301,6 @@ class AnnouncementView extends GetView<AnnouncementController> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    // Badge kategori berwarna
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -367,9 +364,6 @@ class AnnouncementView extends GetView<AnnouncementController> {
                         ),
                       ],
                     ),
-                    // FIXED: pakai AbsorbPointer false + GestureDetector behaviour agar
-                    // tidak tertimpa InkWell parent. HitTestBehavior.opaque memastikan tap
-                    // ditangkap oleh GestureDetector ini duluan.
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
@@ -404,9 +398,6 @@ class AnnouncementView extends GetView<AnnouncementController> {
     );
   }
 
-  // FIXED: Hanya satu method _showDetail, menggabungkan kedua versi sebelumnya.
-  // Menggunakan _categoryConfig untuk resolve color & icon (menggantikan variabel
-  // `color` dan `icon` yang tidak terdefinisi di versi duplikat sebelumnya).
   void _showDetail(dynamic p) {
     final String kategori = p.kategori ?? 'Umum';
     final config = _categoryConfig[kategori] ?? _categoryConfig['Umum']!;
@@ -471,7 +462,6 @@ class AnnouncementView extends GetView<AnnouncementController> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        // FIXED: tampilkan waktu dengan format lengkap jam:menit
                         Text(
                           formatDate(p),
                           style: const TextStyle(
@@ -529,9 +519,6 @@ class AnnouncementView extends GetView<AnnouncementController> {
           ),
         ),
       ),
-      // FIXED: backgroundColor transparan agar borderRadius atas terlihat,
-      // enableDrag true agar bisa di-swipe tutup, isScrollControlled true
-      // agar konten panjang tidak terpotong.
       backgroundColor: Colors.transparent,
       enableDrag: true,
       isScrollControlled: true,

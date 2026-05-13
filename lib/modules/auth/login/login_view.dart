@@ -46,8 +46,6 @@ class LoginView extends GetView<LoginController> {
               child: Column(
                 children: [
                   const SizedBox(height: 24),
-
-                  // LOGO
                   Container(
                     width: 60,
                     height: 60,
@@ -93,7 +91,6 @@ class LoginView extends GetView<LoginController> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // ===== NIK =====
                         _label('NIK'),
                         const SizedBox(height: 8),
                         TextField(
@@ -107,14 +104,11 @@ class LoginView extends GetView<LoginController> {
 
                         const SizedBox(height: 16),
 
-                        // ===== TANGGAL LAHIR =====
                         _label('TANGGAL LAHIR'),
                         const SizedBox(height: 8),
                         GestureDetector(
                           onTap: () async {
                             FocusScope.of(context).unfocus();
-
-                            // Simpan dulu NIK supaya tidak hilang saat DatePicker muncul
                             final currentNik = controller.nikCtrl.text;
 
                             final picked = await showDatePicker(
@@ -123,8 +117,6 @@ class LoginView extends GetView<LoginController> {
                               firstDate: DateTime(1940),
                               lastDate: DateTime.now(),
                             );
-
-                            // Balikin lagi isi NIK setelah DatePicker ditutup
                             controller.nikCtrl.text = currentNik;
                             controller.nikCtrl.selection =
                                 TextSelection.fromPosition(
@@ -194,7 +186,7 @@ class LoginView extends GetView<LoginController> {
                             onPressed: controller.loginWithBiometric,
                             icon: const Icon(Icons.fingerprint),
                             label: const Text(
-                              'Login dengan Fingerprint / Face ID',
+                              'Login dengan Fingerprint/Face',
                             ),
                           );
                         }),

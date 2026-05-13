@@ -9,7 +9,6 @@ import '../../../app/routes/app_routes.dart';
 class AdminAnnouncementView extends GetView<AdminAnnouncementController> {
   const AdminAnnouncementView({super.key});
 
-  // ===================== CATEGORY CONFIG =====================
   static const Map<String, Map<String, dynamic>> _categoryConfig = {
     'Semua': {
       'icon': Icons.grid_view_rounded,
@@ -142,7 +141,6 @@ class AdminAnnouncementView extends GetView<AdminAnnouncementController> {
     return "$tahun tahun yang lalu";
   }
 
-  // ===================== DETAIL BOTTOM SHEET =====================
   void _showDetail(AnnouncementModel e) {
     final kategori = e.kategori;
     final config = getConfig(kategori);
@@ -277,7 +275,6 @@ class AdminAnnouncementView extends GetView<AdminAnnouncementController> {
     );
   }
 
-  // ===================== BUILD =====================
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -375,7 +372,6 @@ class AdminAnnouncementView extends GetView<AdminAnnouncementController> {
     );
   }
 
-  // ===================== FILTER CHIPS =====================
   Widget _buildFilterChips() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -440,7 +436,6 @@ class AdminAnnouncementView extends GetView<AdminAnnouncementController> {
     );
   }
 
-  // ===================== CARD =====================
   Widget _card(AnnouncementModel e) {
     final kategori = e.kategori;
     final config = getConfig(kategori);
@@ -472,7 +467,6 @@ class AdminAnnouncementView extends GetView<AdminAnnouncementController> {
               children: [
                 Row(
                   children: [
-                    // ICON KATEGORI
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
@@ -484,7 +478,6 @@ class AdminAnnouncementView extends GetView<AdminAnnouncementController> {
 
                     const SizedBox(width: 12),
 
-                    // BADGE KATEGORI
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -613,7 +606,6 @@ class AdminAnnouncementView extends GetView<AdminAnnouncementController> {
     );
   }
 
-  // ===================== EMPTY STATE =====================
   Widget _buildEmptyState() {
     return Center(
       child: Column(

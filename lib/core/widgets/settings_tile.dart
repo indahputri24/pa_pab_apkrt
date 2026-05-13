@@ -96,7 +96,6 @@ class SettingsTile extends StatelessWidget {
   }
 }
 
-// Wrapper untuk grouping settings
 class SettingsSection extends StatelessWidget {
   final String title;
   final List<Widget> children;

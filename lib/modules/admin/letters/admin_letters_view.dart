@@ -220,13 +220,11 @@ class AdminLettersView extends GetView<AdminLettersController> {
                               ],
                             ),
                           ),
-                          // Tombol aksi hanya tampil jika status diajukan atau diproses
                           if (s.status == 'diajukan' || s.status == 'diproses')
                             Padding(
                               padding: const EdgeInsets.only(top: 12),
                               child: Row(
                                 children: [
-                                  // Tombol "Proses" hanya muncul saat status masih diajukan
                                   if (s.status == 'diajukan') ...[
                                     Expanded(
                                       child: ElevatedButton(
@@ -240,7 +238,6 @@ class AdminLettersView extends GetView<AdminLettersController> {
                                     ),
                                     const SizedBox(width: 10),
                                   ],
-                                  // Tombol "Setujui" — membuka dialog upload PDF
                                   Expanded(
                                     child: Obx(
                                       () => ElevatedButton(

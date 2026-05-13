@@ -2,7 +2,6 @@ import '../providers/supabase_provider.dart';
 import '../models/models.dart';
 
 class SuratRepository {
-  // Warga: get their own surat
   Future<List<SuratModel>> getSuratByPenduduk(int idPenduduk) async {
     final res = await SupabaseProvider.suratTable
         .select()
@@ -11,15 +10,13 @@ class SuratRepository {
     return (res as List).map((e) => SuratModel.fromJson(e)).toList();
   }
 
-  // Admin: get all surat with penduduk info
   Future<List<SuratModel>> getAllSurat() async {
     final res = await SupabaseProvider.suratTable
         .select('*, penduduk(id_penduduk, nama, nik)')
         .order('tanggal_pengajuan', ascending: false);
     return (res as List).map((e) => SuratModel.fromJson(e)).toList();
   }
-
-  // Admin: get pending surat
+  
   Future<List<SuratModel>> getPendingSurat() async {
     final res = await SupabaseProvider.suratTable
         .select('*, penduduk(id_penduduk, nama, nik)')

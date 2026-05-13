@@ -54,11 +54,10 @@ class PendudukModel extends Equatable {
   final String? namaAyahIbu;
   final String? disabilitas;
   final String? password;
-
-  // ── FIELD BARU ──
   final String? alamat;
   final String? nomorTelepon;
   final String? fotoUrl;
+  final String? fcmToken;
 
   const PendudukModel({
     this.idPenduduk,
@@ -79,10 +78,9 @@ class PendudukModel extends Equatable {
     this.alamat,
     this.nomorTelepon,
     this.fotoUrl,
+    this.fcmToken,
   });
 
-  // ── Helpers ──
-  /// Inisial 2 huruf untuk avatar fallback (mis. "AS" untuk "Ahmad Subagja")
   String get inisialNama {
     final n = (nama ?? '').trim();
     if (n.isEmpty) return '?';
@@ -91,7 +89,6 @@ class PendudukModel extends Equatable {
     return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 
-  /// Hitung umur otomatis dari tanggalLahir jika `umur` null
   int? get umurDihitung {
     if (umur != null) return umur;
     if (tanggalLahir == null) return null;
@@ -125,11 +122,10 @@ class PendudukModel extends Equatable {
       namaAyahIbu: json['nama_ayah_ibu']?.toString(),
       disabilitas: json['disabilitas']?.toString(),
       password: json['password']?.toString(),
-
-      // ── Field baru ──
       alamat: json['alamat']?.toString(),
       nomorTelepon: json['nomor_telepon']?.toString(),
       fotoUrl: json['foto_url']?.toString(),
+      fcmToken: json['fcm_token']?.toString(),
     );
   }
 
@@ -151,11 +147,10 @@ class PendudukModel extends Equatable {
         if (namaAyahIbu != null) 'nama_ayah_ibu': namaAyahIbu,
         if (disabilitas != null) 'disabilitas': disabilitas,
         if (password != null) 'password': password,
-
-        // ── Field baru ──
         if (alamat != null) 'alamat': alamat,
         if (nomorTelepon != null) 'nomor_telepon': nomorTelepon,
         if (fotoUrl != null) 'foto_url': fotoUrl,
+        if (fcmToken != null) 'fcm_token': fcmToken,
       };
 
   PendudukModel copyWith({
@@ -177,6 +172,7 @@ class PendudukModel extends Equatable {
     String? alamat,
     String? nomorTelepon,
     String? fotoUrl,
+    String? fcmToken,
   }) {
     return PendudukModel(
       idPenduduk: idPenduduk ?? this.idPenduduk,
@@ -197,23 +193,33 @@ class PendudukModel extends Equatable {
       alamat: alamat ?? this.alamat,
       nomorTelepon: nomorTelepon ?? this.nomorTelepon,
       fotoUrl: fotoUrl ?? this.fotoUrl,
+      fcmToken: fcmToken ?? this.fcmToken,
     );
   }
 
   @override
   List<Object?> get props => [
-        idPenduduk,
-        nik,
-        nama,
-        alamat,
-        nomorTelepon,
-        fotoUrl,
-      ];
+    idPenduduk,
+    nik,
+    nama,
+    tempatLahir,
+    tanggalLahir,
+    umur,
+    jenisKelamin,
+    statusPerkawinan,
+    agama,
+    golonganDarah,
+    pendidikanTerakhir,
+    pekerjaan,
+    namaAyahIbu,
+    disabilitas,
+    alamat,
+    nomorTelepon,
+    fotoUrl,
+    fcmToken,
+  ];
 }
 
-// ╔═══════════════════════════════════════════════════════════════════
-// ║  KEGIATAN MODEL
-// ╚═══════════════════════════════════════════════════════════════════
 class KegiatanModel extends Equatable {
   final int? idKegiatan;
   final String? namaKegiatan;
@@ -223,6 +229,8 @@ class KegiatanModel extends Equatable {
   final String? lokasi;
   final String? deskripsi;
   final String? foto;
+  final double? latitude;
+  final double? longitude;
 
   const KegiatanModel({
     this.idKegiatan,
@@ -233,6 +241,8 @@ class KegiatanModel extends Equatable {
     this.lokasi,
     this.deskripsi,
     this.foto,
+    this.latitude,
+    this.longitude,
   });
 
   factory KegiatanModel.fromJson(Map<String, dynamic> json) {
@@ -247,6 +257,12 @@ class KegiatanModel extends Equatable {
       lokasi: json['lokasi'],
       deskripsi: json['deskripsi'],
       foto: json['foto'],
+      latitude: json['latitude'] != null
+          ? (json['latitude'] as num).toDouble()
+          : null,
+      longitude: json['longitude'] != null
+          ? (json['longitude'] as num).toDouble()
+          : null,
     );
   }
 
@@ -259,21 +275,26 @@ class KegiatanModel extends Equatable {
         if (waktu != null) 'waktu': waktu,
         if (lokasi != null) 'lokasi': lokasi,
         if (deskripsi != null) 'deskripsi': deskripsi,
+        if (latitude != null) 'latitude': latitude,
+        if (longitude != null) 'longitude': longitude,
       };
 
   @override
-  List<Object?> get props => [idKegiatan, namaKegiatan, tanggal];
+  List<Object?> get props => [
+        idKegiatan,
+        namaKegiatan,
+        tanggal,
+        latitude,
+        longitude,
+      ];
 }
 
-// ╔═══════════════════════════════════════════════════════════════════
-// ║  SURAT MODEL
-// ╚═══════════════════════════════════════════════════════════════════
 class SuratModel extends Equatable {
   final int? idSurat;
   final int? idPenduduk;
   final String? jenisSurat;
   final String? keperluan;
-  final String status; // 'diajukan' | 'diproses' | 'disetujui' | 'ditolak'
+  final String status;
   final DateTime? tanggalPengajuan;
   final DateTime? tanggalSelesai;
   final PendudukModel? penduduk;
@@ -324,12 +345,9 @@ class SuratModel extends Equatable {
   List<Object?> get props => [idSurat, jenisSurat, status, fileUrl];
 }
 
-// ╔═══════════════════════════════════════════════════════════════════
-// ║  KEUANGAN MODEL
-// ╚═══════════════════════════════════════════════════════════════════
 class KeuanganModel extends Equatable {
   final int? idKeuangan;
-  final String? jenis; // 'pemasukan' | 'pengeluaran'
+  final String? jenis;
   final double? nominal;
   final String? keterangan;
   final DateTime? tanggal;
@@ -369,9 +387,6 @@ class KeuanganModel extends Equatable {
   List<Object?> get props => [idKeuangan, jenis, nominal, tanggal];
 }
 
-// ╔═══════════════════════════════════════════════════════════════════
-// ║  PENGUMUMAN MODEL
-// ╚═══════════════════════════════════════════════════════════════════
 class PengumumanModel extends Equatable {
   final int? idPengumuman;
   final String? judul;
@@ -419,9 +434,6 @@ class PengumumanModel extends Equatable {
   List<Object?> get props => [idPengumuman, judul, createdAt];
 }
 
-// ╔═══════════════════════════════════════════════════════════════════
-// ║  NOTIFIKASI MODEL
-// ╚═══════════════════════════════════════════════════════════════════
 class NotifikasiModel extends Equatable {
   final int? idNotifikasi;
   final int? idPenduduk;
@@ -430,6 +442,7 @@ class NotifikasiModel extends Equatable {
   final String? tipe;
   final bool isRead;
   final DateTime? createdAt;
+  final Map<String, dynamic>? data;
 
   const NotifikasiModel({
     this.idNotifikasi,
@@ -439,6 +452,7 @@ class NotifikasiModel extends Equatable {
     this.tipe,
     this.isRead = false,
     this.createdAt,
+    this.data,
   });
 
   factory NotifikasiModel.fromJson(Map<String, dynamic> json) {
@@ -452,6 +466,9 @@ class NotifikasiModel extends Equatable {
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'])
           : null,
+      data: json['data'] is Map<String, dynamic>
+          ? json['data']
+          : null,
     );
   }
 
@@ -463,6 +480,7 @@ class NotifikasiModel extends Equatable {
         if (tipe != null) 'tipe': tipe,
         'is_read': isRead,
         if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
+        if (data != null) 'data': data,
       };
 
   @override

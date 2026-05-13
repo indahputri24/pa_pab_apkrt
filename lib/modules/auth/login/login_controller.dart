@@ -41,9 +41,6 @@ class LoginController extends GetxController {
     }
   }
 
-  // ════════════════════════════════════════════════════
-  // LOGIN PASSWORD
-  // ════════════════════════════════════════════════════
   Future<void> login() async {
     final nik = nikCtrl.text.trim();
     final password = passwordCtrl.text;
@@ -70,13 +67,11 @@ class LoginController extends GetxController {
         final penduduk = result['penduduk'] as PendudukModel;
         final isAdmin = result['isAdmin'] as bool;
 
-        // Inject ke GetX permanent
         if (Get.isRegistered<PendudukModel>()) {
           Get.delete<PendudukModel>(force: true);
         }
         Get.put(penduduk, permanent: true);
 
-        // Save session
         await _session.saveLoggedUser(
           nik: penduduk.nik ?? '',
           nama: penduduk.nama ?? '',
@@ -96,9 +91,6 @@ class LoginController extends GetxController {
     }
   }
 
-  // ════════════════════════════════════════════════════
-  // LOGIN BIOMETRIC
-  // ════════════════════════════════════════════════════
   Future<void> loginWithBiometric() async {
     if (!_session.biometricEnabled) {
       _showError('Login biometrik belum diaktifkan');
@@ -129,7 +121,6 @@ class LoginController extends GetxController {
     try {
       final nik = session['nik'];
 
-      // AMBIL DATA USER LAGI
       final penduduk = await authRepo.getPendudukByNik(nik);
 
       if (penduduk == null) {
@@ -137,7 +128,6 @@ class LoginController extends GetxController {
         return;
       }
 
-      // Inject ulang ke GetX
       if (Get.isRegistered<PendudukModel>()) {
         Get.delete<PendudukModel>(force: true);
       }

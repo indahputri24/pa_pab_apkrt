@@ -9,11 +9,10 @@ class WargaNotificationController extends GetxController {
   final NotifikasiRepository notifikasiRepo;
   final SuratRepository suratRepo;
   final PengumumanRepository
-  pengumumanRepo; // ⚠ masih injected (biar struktur tidak berubah)
+  pengumumanRepo;
   final _notifService = NotificationService();
 
   void laporPesanMasuk(String pesan) {
-    // Logic khusus warga, misalnya muncul notif saat ada pengumuman baru
     _notifService.showLocalNotification(title: "Info Warga Baru", body: pesan);
   }
 
@@ -86,7 +85,7 @@ class WargaNotificationController extends GetxController {
     } catch (e) {
       notifikasi.clear();
     } finally {
-      isLoading.value = false; // 🔥 lebih aman
+      isLoading.value = false;
     }
   }
 
@@ -275,7 +274,6 @@ class WargaNotificationController extends GetxController {
     final seenKeys = <String>{};
 
     for (final item in items) {
-      // 🔥 lebih kuat (hindari tabrakan notif sama)
       final key =
           '${item.tipe}|${item.judul}|${item.isi}|${item.createdAt?.toIso8601String()}';
 

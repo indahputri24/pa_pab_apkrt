@@ -25,13 +25,18 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
         ),
         backgroundColor: AppColors.surfaceContainerLowest.withOpacity(0.95),
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_rounded, color: AppColors.primary),
-            onPressed: controller.openAddForm,
-            tooltip: 'Tambah Transaksi',
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: controller.openAddForm,
+        backgroundColor: AppColors.primary,
+        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        label: Text(
+          'Tambah',
+          style: GoogleFonts.inter(
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
           ),
-        ],
+        ),
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -53,7 +58,7 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
                 _buildSummaryCards(),
                 const SizedBox(height: 24),
                 _buildTransactionList(),
-                const SizedBox(height: 80),
+                const SizedBox(height: 100),
               ],
             ),
           ),
@@ -85,39 +90,75 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.account_balance_wallet_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'KAS RT',
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white70,
+                  letterSpacing: 1.5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           Text(
-            'TOTAL SALDO KAS RT',
+            'Total Saldo',
             style: GoogleFonts.inter(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+              fontSize: 11,
               color: Colors.white70,
-              letterSpacing: 1.5,
+              letterSpacing: 1,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             controller.formatRpFull(controller.saldo.value),
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 34,
+              fontSize: 32,
               fontWeight: FontWeight.w900,
               color: Colors.white,
             ),
           ),
           const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              'Update: ${DateFormat('dd MMM yyyy, HH:mm').format(DateTime.now())}',
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.update_rounded, color: Colors.white, size: 12),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Update: ${DateFormat('dd MMM yyyy, HH:mm').format(DateTime.now())}',
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),
@@ -153,87 +194,79 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
     String value,
     Color accent,
     IconData icon,
-  ) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: AppColors.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(AppDimensions.radiusL),
-      border: Border(left: BorderSide(color: accent, width: 4)),
-      boxShadow: [
-        BoxShadow(color: AppColors.onSurface.withOpacity(0.05), blurRadius: 12),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.inter(
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
-            color: AppColors.secondary,
-            letterSpacing: 1,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                value,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.onSurface,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
+  ) =>
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusL),
+          border: Border(left: BorderSide(color: accent, width: 4)),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.onSurface.withOpacity(0.05),
+              blurRadius: 12,
             ),
-            Icon(icon, color: accent, size: 18),
           ],
         ),
-      ],
-    ),
-  );
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: accent.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(icon, color: accent, size: 14),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: GoogleFonts.inter(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.secondary,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              value,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: AppColors.onSurface,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      );
 
   Widget _buildTransactionList() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Riwayat Transaksi',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          GestureDetector(
-            onTap: controller.openAddForm,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                '+ Tambah',
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ],
+      Text(
+        'Riwayat Transaksi',
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'Geser kiri untuk hapus transaksi',
+        style: GoogleFonts.inter(fontSize: 12, color: AppColors.secondary),
       ),
       const SizedBox(height: 16),
       Obx(() {
         if (controller.transactions.isEmpty) {
           return Container(
-            padding: const EdgeInsets.all(32),
+            padding: const EdgeInsets.all(40),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLowest,
@@ -243,13 +276,25 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
               children: [
                 const Icon(
                   Icons.receipt_long_rounded,
-                  size: 48,
+                  size: 56,
                   color: AppColors.outlineVariant,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Text(
                   'Belum ada transaksi',
-                  style: GoogleFonts.inter(color: AppColors.secondary),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.secondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Tap tombol Tambah untuk input transaksi',
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: AppColors.outline,
+                  ),
                 ),
               ],
             ),
@@ -262,17 +307,34 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
         return Column(
           children: sorted.map((t) {
             final isPemasukan = t.isPemasukan;
+            final accent = isPemasukan ? AppColors.tertiary : AppColors.error;
+
             return Dismissible(
               key: Key('tx_${t.idKeuangan}'),
               direction: DismissDirection.endToStart,
               background: Container(
                 alignment: Alignment.centerRight,
                 padding: const EdgeInsets.only(right: 20),
+                margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
                   color: AppColors.errorContainer,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusL),
                 ),
-                child: const Icon(Icons.delete_rounded, color: Colors.red),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.delete_rounded, color: Colors.red),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Hapus',
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.red,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               confirmDismiss: (_) async {
                 await controller.deleteTransaction(t);
@@ -280,15 +342,12 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
               },
               child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusL),
                   border: Border(
-                    left: BorderSide(
-                      color: isPemasukan ? AppColors.tertiary : AppColors.error,
-                      width: 3,
-                    ),
+                    left: BorderSide(color: accent, width: 3),
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -300,22 +359,18 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
                 child: Row(
                   children: [
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
-                        color: isPemasukan
-                            ? AppColors.tertiaryFixed
-                            : AppColors.errorContainer,
-                        shape: BoxShape.circle,
+                        color: accent.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusM),
                       ),
                       child: Icon(
                         isPemasukan
                             ? Icons.arrow_downward_rounded
                             : Icons.arrow_upward_rounded,
-                        color: isPemasukan
-                            ? AppColors.tertiary
-                            : AppColors.error,
-                        size: 18,
+                        color: accent,
+                        size: 20,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -331,31 +386,63 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
                               fontWeight: FontWeight.w600,
                               color: AppColors.onSurface,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
-                          Text(
-                            t.tanggal != null
-                                ? DateFormat(
-                                    'dd MMM yy, HH:mm:ss',
-                                  ).format(t.tanggal!)
-                                : '-',
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              color: AppColors.outline,
-                            ),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.calendar_today_rounded,
+                                size: 10,
+                                color: AppColors.outline,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                t.tanggal != null
+                                    ? DateFormat('dd MMM yyyy, HH:mm').format(t.tanggal!)
+                                    : '-',
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  color: AppColors.outline,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    Text(
-                      '${isPemasukan ? '+' : '-'} ${controller.formatRp(t.nominal ?? 0)}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: isPemasukan
-                            ? AppColors.tertiary
-                            : AppColors.error,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${isPemasukan ? '+' : '-'} ${controller.formatRp(t.nominal ?? 0)}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: accent,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: accent.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            isPemasukan ? 'MASUK' : 'KELUAR',
+                            style: GoogleFonts.inter(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: accent,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -368,7 +455,6 @@ class AdminFinanceView extends GetView<AdminFinanceController> {
   );
 }
 
-// ===================== FORM VIEW =====================
 class AdminFinanceFormView extends GetView<AdminFinanceController> {
   const AdminFinanceFormView({super.key});
 
@@ -404,14 +490,12 @@ class AdminFinanceFormView extends GetView<AdminFinanceController> {
               children: [
                 _label('JENIS TRANSAKSI'),
                 const SizedBox(height: 8),
-
                 Row(
                   children: ['pemasukan', 'pengeluaran'].map((jenis) {
                     final selected = controller.selectedJenis.value == jenis;
                     final color = jenis == 'pemasukan'
                         ? AppColors.tertiary
                         : AppColors.error;
-
                     return Expanded(
                       child: GestureDetector(
                         onTap: () => controller.selectedJenis.value = jenis,
@@ -427,29 +511,45 @@ class AdminFinanceFormView extends GetView<AdminFinanceController> {
                             borderRadius: BorderRadius.circular(
                               AppDimensions.radiusM,
                             ),
+                            border: selected
+                                ? null
+                                : Border.all(
+                                    color: AppColors.outlineVariant,
+                                  ),
                           ),
-                          child: Center(
-                            child: Text(
-                              jenis[0].toUpperCase() + jenis.substring(1),
-                              style: GoogleFonts.inter(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                jenis == 'pemasukan'
+                                    ? Icons.arrow_downward_rounded
+                                    : Icons.arrow_upward_rounded,
+                                size: 16,
                                 color: selected
                                     ? Colors.white
                                     : AppColors.secondary,
                               ),
-                            ),
+                              const SizedBox(width: 6),
+                              Text(
+                                jenis[0].toUpperCase() + jenis.substring(1),
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: selected
+                                      ? Colors.white
+                                      : AppColors.secondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     );
                   }).toList(),
                 ),
-
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 _label('TANGGAL'),
                 const SizedBox(height: 8),
-
                 GestureDetector(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -458,9 +558,7 @@ class AdminFinanceFormView extends GetView<AdminFinanceController> {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(
-                        AppDimensions.radiusM,
-                      ),
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusM),
                     ),
                     child: Row(
                       children: [
@@ -476,40 +574,53 @@ class AdminFinanceFormView extends GetView<AdminFinanceController> {
                               : controller.tanggalCtrl.text,
                           style: GoogleFonts.inter(
                             fontSize: 14,
-                            color: AppColors.onSurface,
+                            color: controller.tanggalCtrl.text.isEmpty
+                                ? AppColors.outline
+                                : AppColors.onSurface,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 _label('NOMINAL (Rp)'),
                 const SizedBox(height: 8),
                 TextField(
                   controller: controller.nominalCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Masukkan jumlah',
-                    prefixIcon: Icon(Icons.payments_outlined),
+                    prefixIcon: const Icon(Icons.payments_outlined),
+                    filled: true,
+                    fillColor: AppColors.surfaceContainerHigh,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
                 ),
-
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 _label('KETERANGAN'),
                 const SizedBox(height: 8),
-
                 TextField(
                   controller: controller.keteranganCtrl,
                   maxLines: 3,
-                  decoration: const InputDecoration(
+                  maxLength: 200,
+                  inputFormatters: [controller.emojiBlocker],
+                  decoration: InputDecoration(
                     hintText: 'Deskripsi transaksi...',
-                    prefixIcon: Icon(Icons.notes_rounded),
+                    prefixIcon: const Icon(Icons.notes_rounded),
+                    filled: true,
+                    fillColor: AppColors.surfaceContainerHigh,
+                    counterText: '',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
                 ),
-
-                const SizedBox(height: 24),
-
+                const SizedBox(height: 28),
                 GradientButton(
                   onPressed: controller.saveTransaction,
                   label: 'Simpan Transaksi',

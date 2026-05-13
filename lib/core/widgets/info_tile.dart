@@ -68,7 +68,6 @@ class InfoTile extends StatelessWidget {
   }
 }
 
-// Card pembungkus untuk grouping informasi
 class InfoCard extends StatelessWidget {
   final String title;
   final List<Widget> children;

@@ -51,12 +51,9 @@ class _SplashScreenState extends State<SplashScreen>
     return Scaffold(
       body: Stack(
         children: [
-          // Background pink.jpg
           Positioned.fill(
             child: Image.asset('assets/images/pink.jpg', fit: BoxFit.cover),
           ),
-
-          // Overlay biar tulisan jelas
           Positioned.fill(
             child: Container(color: Colors.black.withOpacity(0.15)),
           ),
@@ -72,7 +69,6 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Logo dikecilin
                         Image.asset(
                           'assets/images/poskamling.png',
                           width: 100,

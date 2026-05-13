@@ -23,7 +23,7 @@
 coverage/
 **/doc/api/
 
-# Build outputs (INI YANG PENTING)
+# Build outputs
 build/
 android/build/
 ios/build/
@@ -50,7 +50,7 @@ app.*.map.json
 # Env
 .env
 
-# Android build variants (optional but safe)
+# Android build variants
 android/app/debug/
 android/app/profile/
 android/app/release/
@@ -68,3 +68,5 @@ ios/Flutter/flutter_assets/
 ios/Flutter/flutter_export_environment.sh
 ios/ServiceDefinitions.json
 ios/Runner/GeneratedPluginRegistrant.*
+
+android/app/google-services.json

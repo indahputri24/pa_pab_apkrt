@@ -11,12 +11,10 @@ class SupabaseProvider {
     );
   }
 
-  // Auth helpers
   static User? get currentUser => client.auth.currentUser;
   static Session? get currentSession => client.auth.currentSession;
   static bool get isLoggedIn => currentUser != null;
 
-  // Table references
   static SupabaseQueryBuilder get pendudukTable => client.from('penduduk');
   static SupabaseQueryBuilder get penggunaTable => client.from('pengguna');
   static SupabaseQueryBuilder get kegiatanTable => client.from('kegiatan');

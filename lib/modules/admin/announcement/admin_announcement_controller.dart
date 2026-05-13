@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter/services.dart';
 import '../../../data/models/models.dart';
 import '../../../data/repositories/notifikasi_repository.dart';
 import '../../../data/repositories/pengumuman_repository.dart';
+import '../../../data/providers/supabase_provider.dart';
 
 class AnnouncementModel {
   final String id;
@@ -29,13 +31,10 @@ class AdminAnnouncementController extends GetxController {
     required this.notifikasiRepo,
   });
 
-  // ───── STATE ─────
   final isLoading = false.obs;
   final announcements = <AnnouncementModel>[].obs;
-
   final selectedFilter = 'Semua'.obs;
 
-  // ───── FORM ─────
   final judulController = TextEditingController();
   final isiController = TextEditingController();
   final selectedKategori = 'Umum'.obs;
@@ -50,6 +49,46 @@ class AdminAnnouncementController extends GetxController {
     'Darurat',
   ];
 
+  static final _invalidPattern = RegExp(
+    r'['
+    r'\u{1F000}-\u{1FFFF}'
+    r'\u{2600}-\u{27BF}'
+    r'\u{2300}-\u{23FF}'
+    r'\u{2B00}-\u{2BFF}'
+    r'\u{FE00}-\u{FE0F}'
+    r'\u{E0000}-\u{E007F}'
+    r'\u{200B}-\u{200F}'
+    r'\u{FEFF}'
+    r']',
+    unicode: true,
+  );
+
+  late final TextInputFormatter _emojiBlocker =
+      TextInputFormatter.withFunction((oldValue, newValue) {
+    final cleaned = newValue.text.replaceAll(_invalidPattern, '');
+    if (cleaned == newValue.text) return newValue;
+    return newValue.copyWith(
+      text: cleaned,
+      selection: TextSelection.collapsed(offset: cleaned.length),
+    );
+  });
+
+  String? _validateField(
+    String value,
+    String fieldName, {
+    int minLength = 10,
+    int maxLength = 500,
+  }) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return '$fieldName wajib diisi';
+    if (trimmed.length < minLength) return '$fieldName minimal $minLength karakter';
+    if (trimmed.length > maxLength) return '$fieldName maksimal $maxLength karakter';
+    if (_invalidPattern.hasMatch(trimmed)) {
+      return '$fieldName tidak boleh mengandung emoji atau simbol';
+    }
+    return null;
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -63,18 +102,10 @@ class AdminAnnouncementController extends GetxController {
     super.onClose();
   }
 
-  // ───── LOAD ─────
   Future<void> loadAnnouncements() async {
     try {
       isLoading.value = true;
-
       final items = await pengumumanRepo.getAllPengumuman();
-
-      for (var i in items) {
-        print("DEBUG TANGGAL: ${i.createdAt}");
-        print("DEBUG RAW ITEM: $i");
-      }
-
       announcements.assignAll(items.map(_map).toList());
     } catch (e) {
       announcements.clear();
@@ -84,25 +115,13 @@ class AdminAnnouncementController extends GetxController {
     }
   }
 
-  // ───── FILTER ─────
   List<AnnouncementModel> get filteredAnnouncements {
     if (selectedFilter.value == 'Semua') return announcements;
-
     return announcements.where((a) {
       return a.kategori.toLowerCase() == selectedFilter.value.toLowerCase();
     }).toList();
   }
 
-  bool _containsEmoji(String text) {
-    final emojiRegex = RegExp(
-      r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]',
-      unicode: true,
-    );
-
-    return emojiRegex.hasMatch(text);
-  }
-
-  // ───── OPEN CREATE ─────
   void openCreate() {
     _resetForm();
     Get.bottomSheet(
@@ -111,7 +130,6 @@ class AdminAnnouncementController extends GetxController {
     );
   }
 
-  // ───── OPEN EDIT ─────
   void openEdit(AnnouncementModel item) {
     judulController.text = item.judul;
     isiController.text = item.isi;
@@ -127,7 +145,6 @@ class AdminAnnouncementController extends GetxController {
     );
   }
 
-  // ───── SHARED FORM SHEET ─────
   Widget _buildFormSheet({
     required String title,
     required VoidCallback onSave,
@@ -148,7 +165,6 @@ class AdminAnnouncementController extends GetxController {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // drag handle
             Container(
               width: 40,
               height: 4,
@@ -158,57 +174,68 @@ class AdminAnnouncementController extends GetxController {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-
             Text(
               title,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
-
             const SizedBox(height: 12),
 
             TextField(
               controller: judulController,
+              maxLength: 100,
+              inputFormatters: [_emojiBlocker],
               decoration: const InputDecoration(
-                labelText: "Judul",
+                labelText: "Judul (min. 10 karakter)",
                 border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.title_rounded),
+                counterText: '',
               ),
             ),
-
             const SizedBox(height: 12),
 
             TextField(
               controller: isiController,
               maxLines: 4,
+              maxLength: 1000,
+              inputFormatters: [_emojiBlocker],
               decoration: const InputDecoration(
-                labelText: "Isi Pengumuman",
+                labelText: "Isi Pengumuman (min. 10 karakter)",
                 border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.notes_rounded),
               ),
             ),
-
             const SizedBox(height: 12),
 
-            Obx(() {
-              return DropdownButtonFormField<String>(
-                value: selectedKategori.value,
-                items: kategoriList
-                    .where((k) => k != 'Semua')
-                    .map((k) => DropdownMenuItem(value: k, child: Text(k)))
-                    .toList(),
-                onChanged: (val) {
-                  if (val != null) selectedKategori.value = val;
-                },
-                decoration: const InputDecoration(
-                  labelText: "Kategori",
-                  border: OutlineInputBorder(),
-                ),
-              );
-            }),
-
+            Obx(() => DropdownButtonFormField<String>(
+              value: selectedKategori.value,
+              items: kategoriList
+                  .where((k) => k != 'Semua')
+                  .map((k) => DropdownMenuItem(value: k, child: Text(k)))
+                  .toList(),
+              onChanged: (val) {
+                if (val != null) selectedKategori.value = val;
+              },
+              decoration: const InputDecoration(
+                labelText: "Kategori",
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.category_rounded),
+              ),
+            )),
             const SizedBox(height: 16),
 
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(onPressed: onSave, child: Text(saveLabel)),
+              child: ElevatedButton.icon(
+                onPressed: onSave,
+                icon: const Icon(Icons.check_rounded),
+                label: Text(saveLabel),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
@@ -216,40 +243,38 @@ class AdminAnnouncementController extends GetxController {
     );
   }
 
-  // ───── CREATE ─────
   Future<void> tambahPengumuman() async {
-    if (judulController.text.trim().isEmpty ||
-        isiController.text.trim().isEmpty) {
-      _snack("Gagal", "Judul dan isi wajib diisi", false);
-      return;
-    }
+    final judulError = _validateField(
+      judulController.text, 'Judul', minLength: 10, maxLength: 100,
+    );
+    if (judulError != null) { _snack('Gagal', judulError, false); return; }
 
-    if (_containsEmoji(judulController.text)) {
-      _snack("Gagal", "Judul tidak boleh mengandung emoji", false);
-      return;
-    }
+    final isiError = _validateField(
+      isiController.text, 'Isi pengumuman', minLength: 10, maxLength: 1000,
+    );
+    if (isiError != null) { _snack('Gagal', isiError, false); return; }
 
     try {
       isLoading.value = true;
-
       final newData = PengumumanModel(
         judul: judulController.text.trim(),
         isi: isiController.text.trim(),
         kategori: selectedKategori.value,
       );
-
       final result = await pengumumanRepo.createPengumuman(newData);
-
       if (result['success'] == true) {
         await notifikasiRepo.createNotificationForAllUsers(
           judul: "Pengumuman baru",
           isi: 'Pengumuman: ${newData.judul ?? ''}',
           tipe: "pengumuman",
         );
-
+      await _sendPushNotification(
+        title: '📢 Pengumuman Baru',
+        body: newData.judul ?? '',
+        type: 'pengumuman',
+      );
         await loadAnnouncements();
         _resetForm();
-
         Get.back();
         _snack("Berhasil", "Pengumuman dibuat", true);
       } else {
@@ -262,31 +287,26 @@ class AdminAnnouncementController extends GetxController {
     }
   }
 
-  // ───── EDIT ─────
   Future<void> editPengumuman(String id) async {
-    if (judulController.text.trim().isEmpty ||
-        isiController.text.trim().isEmpty) {
-      _snack("Gagal", "Judul dan isi wajib diisi", false);
-      return;
-    }
+    final judulError = _validateField(
+      judulController.text, 'Judul', minLength: 10, maxLength: 100,
+    );
+    if (judulError != null) { _snack('Gagal', judulError, false); return; }
 
-    if (_containsEmoji(judulController.text)) {
-      _snack("Gagal", "Judul tidak boleh mengandung emoji", false);
-      return;
-    }
+    final isiError = _validateField(
+      isiController.text, 'Isi pengumuman', minLength: 10, maxLength: 1000,
+    );
+    if (isiError != null) { _snack('Gagal', isiError, false); return; }
 
     try {
       isLoading.value = true;
-
       final updatedData = PengumumanModel(
         idPengumuman: int.tryParse(id),
         judul: judulController.text.trim(),
         isi: isiController.text.trim(),
         kategori: selectedKategori.value,
       );
-
       final result = await pengumumanRepo.updatePengumuman(updatedData);
-
       if (result['success'] == true) {
         await loadAnnouncements();
         _resetForm();
@@ -302,7 +322,6 @@ class AdminAnnouncementController extends GetxController {
     }
   }
 
-  // ───── DELETE ─────
   void hapusPengumuman(String id) {
     Get.defaultDialog(
       title: "Hapus",
@@ -313,12 +332,9 @@ class AdminAnnouncementController extends GetxController {
       buttonColor: Colors.redAccent,
       onConfirm: () async {
         Get.back();
-
         try {
           isLoading.value = true;
-
           final result = await pengumumanRepo.deletePengumuman(int.parse(id));
-
           if (result['success'] == true) {
             announcements.removeWhere((a) => a.id == id);
             _snack("Berhasil", "Berhasil dihapus", true);
@@ -334,28 +350,22 @@ class AdminAnnouncementController extends GetxController {
     );
   }
 
-  // ───── RESET ─────
   void _resetForm() {
     judulController.clear();
     isiController.clear();
     selectedKategori.value = 'Umum';
   }
 
-  // ───── SNACK ─────
   void _snack(String title, String msg, bool success) {
     Get.snackbar(
-      title,
-      msg,
+      title, msg,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: success
-          ? const Color(0xFF43A047)
-          : const Color(0xFFE53935),
+      backgroundColor: success ? const Color(0xFF43A047) : const Color(0xFFE53935),
       colorText: Colors.white,
       margin: const EdgeInsets.all(16),
     );
   }
 
-  // ───── MAPPER ─────
   AnnouncementModel _map(PengumumanModel item) {
     return AnnouncementModel(
       id: (item.idPengumuman ?? '').toString(),
@@ -365,4 +375,23 @@ class AdminAnnouncementController extends GetxController {
       createdAt: item.createdAt,
     );
   }
+
+  Future<void> _sendPushNotification({
+    required String title,
+    required String body,
+    required String type,
+  }) async {
+    try {
+      await SupabaseProvider.client.functions.invoke(
+        'send-notification',
+        body: {
+          'title': title,
+          'body': body,
+          'data': {'type': type},
+        },
+      );
+    } catch (_) {
+      
+    }
+}
 }

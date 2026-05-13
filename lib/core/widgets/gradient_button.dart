@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_constants.dart';
 
-// ==================== GRADIENT BUTTON ====================
 class GradientButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String label;
@@ -76,7 +75,6 @@ class GradientButton extends StatelessWidget {
   }
 }
 
-// ==================== STAT CARD ====================
 class StatCard extends StatelessWidget {
   final String title;
   final String value;
@@ -255,7 +253,6 @@ class StatCard extends StatelessWidget {
   }
 }
 
-// ==================== SECTION HEADER ====================
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? action;
@@ -298,7 +295,6 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-// ==================== STATUS CHIP ====================
 class StatusChip extends StatelessWidget {
   final String status;
 
@@ -351,7 +347,6 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-// ==================== CUSTOM BOTTOM NAV ====================
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
@@ -407,7 +402,6 @@ class AppBottomNav extends StatelessWidget {
 
             return GestureDetector(
               onTap: () {
-                // ✅ Prevent error kalau index beda role
                 if (i < items.length) {
                   onTap(i);
                 }
@@ -448,7 +442,6 @@ class AppBottomNav extends StatelessWidget {
   }
 }
 
-// ==================== LOADING SHIMMER ====================
 class ShimmerCard extends StatelessWidget {
   final double height;
   final double? width;
@@ -468,7 +461,6 @@ class ShimmerCard extends StatelessWidget {
   }
 }
 
-// ==================== EMPTY STATE ====================
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;

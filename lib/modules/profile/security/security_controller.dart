@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -14,16 +13,19 @@ class SecurityController extends GetxController {
   final _biometric = bio.BiometricService();
   final _session = SessionService();
 
-  // ── Biometric state ──
   final isBiometricAvailable = false.obs;
   final isBiometricEnabled = false.obs;
   final biometricLabel = 'Biometrik'.obs;
   final biometricSubtitle = 'Memuat...'.obs;
+  final biometricTypes = <bio.AppBiometricType>[].obs;
 
-  // ── Session state ──
+  final isFingerprintEnabled = false.obs;
+  final isFaceEnabled = false.obs;
+  final hasFingerprint = false.obs;
+  final hasFace = false.obs;
+
   final rememberLogin = true.obs;
 
-  // ── Password change ──
   final oldPasswordCtrl = TextEditingController();
   final newPasswordCtrl = TextEditingController();
   final confirmPasswordCtrl = TextEditingController();
@@ -35,13 +37,9 @@ class SecurityController extends GetxController {
   Future<PendudukModel?> getPenduduk() async {
     try {
       final session = _session.loggedUser;
-
       if (session == null) return null;
-
       final idPenduduk = session['id_penduduk'];
-
       if (idPenduduk == null) return null;
-
       return await pendudukRepo.getPendudukById(idPenduduk);
     } catch (_) {
       return null;
@@ -57,13 +55,21 @@ class SecurityController extends GetxController {
   Future<void> _loadInitialState() async {
     rememberLogin.value = _session.rememberLogin;
     isBiometricEnabled.value = _session.biometricEnabled;
+    isFingerprintEnabled.value = _session.fingerprintEnabled;
+    isFaceEnabled.value = _session.faceEnabled;
 
     final available = await _biometric.isAvailable();
     isBiometricAvailable.value = available;
 
     if (available) {
-      final type = await _biometric.getPrimaryType();
-      biometricLabel.value = _biometric.getTypeLabel(type);
+      final types = await _biometric.getAvailableTypes();
+      biometricTypes.value = types;
+      hasFingerprint.value = types.contains(bio.AppBiometricType.fingerprint);
+      hasFace.value = types.contains(bio.AppBiometricType.face);
+
+      final primary = await _biometric.getPrimaryType();
+      biometricLabel.value = _biometric.getTypeLabel(primary);
+
       biometricSubtitle.value = isBiometricEnabled.value
           ? 'Aktif — login cepat tanpa password'
           : 'Login cepat tanpa password';
@@ -72,14 +78,10 @@ class SecurityController extends GetxController {
     }
   }
 
-  // ════════════════════════════════════════════════════
-  // BIOMETRIC TOGGLE
-  // ════════════════════════════════════════════════════
   Future<void> toggleBiometric(bool value) async {
     if (!isBiometricAvailable.value) return;
 
     if (value) {
-      // Verifikasi dulu sebelum aktifkan
       final result = await _biometric.authenticate(
         reason: 'Aktifkan login dengan ${biometricLabel.value}',
       );
@@ -107,17 +109,45 @@ class SecurityController extends GetxController {
     }
   }
 
-  // ════════════════════════════════════════════════════
-  // REMEMBER LOGIN
-  // ════════════════════════════════════════════════════
+  Future<void> toggleFingerprint(bool value) async {
+    final result = await _biometric.authenticate(
+      reason: 'Verifikasi untuk ${value ? "mengaktifkan" : "menonaktifkan"} Fingerprint',
+    );
+    if (!result.success) {
+      Get.snackbar('Gagal', result.errorMessage ?? 'Verifikasi gagal',
+          snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+    isFingerprintEnabled.value = value;
+    await _session.setFingerprintEnabled(value);
+    final anyEnabled = value || isFaceEnabled.value;
+    await _session.setBiometricEnabled(anyEnabled);
+    isBiometricEnabled.value = anyEnabled;
+    _success('Fingerprint ${value ? "diaktifkan" : "dinonaktifkan"}');
+  }
+
+  Future<void> toggleFace(bool value) async {
+    final result = await _biometric.authenticate(
+      reason: 'Verifikasi untuk ${value ? "mengaktifkan" : "menonaktifkan"} Face ID',
+    );
+    if (!result.success) {
+      Get.snackbar('Gagal', result.errorMessage ?? 'Verifikasi gagal',
+          snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+    isFaceEnabled.value = value;
+    await _session.setFaceEnabled(value);
+    final anyEnabled = value || isFingerprintEnabled.value;
+    await _session.setBiometricEnabled(anyEnabled);
+    isBiometricEnabled.value = anyEnabled;
+    _success('Face ID ${value ? "diaktifkan" : "dinonaktifkan"}');
+  }
+
   Future<void> toggleRememberLogin(bool value) async {
     rememberLogin.value = value;
     await _session.setRememberLogin(value);
   }
 
-  // ════════════════════════════════════════════════════
-  // CHANGE PASSWORD
-  // ════════════════════════════════════════════════════
   Future<void> changePassword({required bool requireOldPassword}) async {
     final p = await getPenduduk();
     if (p == null) {
@@ -161,9 +191,8 @@ class SecurityController extends GetxController {
           Get.delete<PendudukModel>(force: true);
         }
         Get.put(updated, permanent: true);
-
         _resetForm();
-        Get.back(); // close dialog
+        Get.back();
         _success('Password berhasil diperbarui');
       } else {
         _error(result['message'] ?? 'Terjadi kesalahan');
@@ -185,8 +214,7 @@ class SecurityController extends GetxController {
   }
 
   void _success(String msg) => Get.snackbar(
-        'Berhasil',
-        msg,
+        'Berhasil', msg,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF43A047),
         colorText: Colors.white,
@@ -194,8 +222,7 @@ class SecurityController extends GetxController {
       );
 
   void _error(String msg) => Get.snackbar(
-        'Gagal',
-        msg,
+        'Gagal', msg,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFFE53935),
         colorText: Colors.white,
